@@ -6,7 +6,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
 import Toolbar from '@mui/material/Toolbar'
 import Typography from '@mui/material/Typography'
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 
@@ -26,7 +26,7 @@ export default function Header() {
   }
 
   // Enter で、検索結果の画面へ。空・空白だけなら、動かない（SRCH-3）
-  function handleSearch(e: FormEvent) {
+  function handleSearch(e: SubmitEvent) {
     e.preventDefault()
     const q = searchText.trim()
     if (q === '') return

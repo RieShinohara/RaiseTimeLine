@@ -2,7 +2,7 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { MAX_POST_LENGTH } from './PostComposerDialog'
 
 interface Props {
@@ -25,7 +25,7 @@ export default function CommentForm({ label, submitLabel, onSubmit, onCancel, au
   const tooLong = body.length > MAX_POST_LENGTH
   const canSubmit = body.trim().length > 0 && !tooLong && !submitting
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SubmitEvent) {
     e.preventDefault()
     if (!canSubmit) return
     setSubmitting(true)
@@ -42,7 +42,7 @@ export default function CommentForm({ label, submitLabel, onSubmit, onCancel, au
   }
 
   return (
-    <Box component="form" onSubmit={(e: FormEvent) => void handleSubmit(e)} noValidate sx={{ mb: 2 }}>
+    <Box component="form" onSubmit={(e: SubmitEvent) => void handleSubmit(e)} noValidate sx={{ mb: 2 }}>
       {error && (
         <Alert severity="error" sx={{ mb: 1 }}>
           {error}

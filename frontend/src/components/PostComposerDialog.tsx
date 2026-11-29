@@ -5,7 +5,7 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import TextField from '@mui/material/TextField'
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { createPost, updatePost, type Post } from '../api/posts'
 import { useRestoreFocusOnClose } from './useRestoreFocusOnClose'
 
@@ -38,7 +38,7 @@ export default function PostComposerDialog({ open, onClose, onDone, editing }: P
     onClose()
   }
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SubmitEvent) {
     e.preventDefault()
     if (!canSubmit) return
     setSubmitting(true)

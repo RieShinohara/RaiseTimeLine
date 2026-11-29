@@ -5,7 +5,7 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import TextField from '@mui/material/TextField'
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { updateProfile, type Profile } from '../api/users'
 import { useRestoreFocusOnClose } from './useRestoreFocusOnClose'
 
@@ -36,7 +36,7 @@ export default function ProfileEditDialog({ open, profile, onClose, onSaved }: P
   const unchanged = displayName.trim() === profile.displayName && bio.trim() === (profile.bio ?? '')
   const canSubmit = displayName.trim().length > 0 && !nameTooLong && !bioTooLong && !unchanged && !submitting
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SubmitEvent) {
     e.preventDefault()
     if (!canSubmit) return
     setSubmitting(true)
