@@ -17,6 +17,10 @@
 | スコープ | — | 名前が使える範囲（`const`・`let` は、作った `{ }` の中） | [auth.ts:22-34](../frontend/src/api/auth.ts#L22-L34) | `{ }` | 2026-11-28 |
 | `return` | リターン | 関数の仕事をそこで終えて、結果を呼んだ所へ返す | [auth.ts:33-34](../frontend/src/api/auth.ts#L33-L34)、[PostDetailPage.tsx:26](../frontend/src/pages/PostDetailPage.tsx#L26) | `throw` | 2026-11-29 |
 | `throw` | スロー | 仕事をそこで終えて、エラーを投げる | [auth.ts:32](../frontend/src/api/auth.ts#L32)、[AuthService.java:72](../backend/src/main/java/com/example/raisetimeline/auth/AuthService.java#L72) | `return`、`try`、`catch` | 2026-11-29 |
+| `try` | トライ | 失敗するかもしれないことを、やってみる場所 | [auth.ts:23](../frontend/src/api/auth.ts#L23)、[LoginPage.tsx:36](../frontend/src/pages/LoginPage.tsx#L36) | `catch`、`finally` | 2026-11-29 |
+| `catch` | キャッチ | 自分の `try` の中で起きた失敗を、受け止める。うまくいけば、飛ばされる | [auth.ts:29](../frontend/src/api/auth.ts#L29)、[LoginPage.tsx:38](../frontend/src/pages/LoginPage.tsx#L38) | `try`、`throw` | 2026-11-29 |
+| `finally` | ファイナリー | 成功でも失敗でも、最後に必ず実行する | [LoginPage.tsx:40](../frontend/src/pages/LoginPage.tsx#L40) | `try`、`catch` | 2026-11-29 |
+| `true`・`false` | トゥルー・フォルス | はい（本当）・いいえ（うそ）。何への答えかは、名前を見る。`false` は「失敗」ではない | [LoginPage.tsx:20](../frontend/src/pages/LoginPage.tsx#L20)、[35](../frontend/src/pages/LoginPage.tsx#L35)、[41](../frontend/src/pages/LoginPage.tsx#L41) | `useState` | 2026-11-30 |
 
 ## 2. 短い説明
 
@@ -96,5 +100,53 @@ return (await res.json()) as T                 // 34 行目：中身を読んで
 
 画面の部品でも同じ：[PostDetailPage.tsx:26](../frontend/src/pages/PostDetailPage.tsx#L26) は、番号でない URL なら `return` で終わるので、28 行目の `PostDetail` は作られない（通信しない）。
 
+### `try`・`catch`・`finally`：失敗を受け止める
+
+`throw`＝投げる、`catch`＝受け止める。ボール遊びと同じ。
+
+1. `try` と `catch` は、組で使う（`try` と `finally` だけの組もある）。
+2. うまくいけば、`catch` は飛ばす。
+3. `catch` が受け止めるのは、**自分の `try { }` の中で起きた失敗だけ**。
+
+このアプリのログインには、`catch` が 2 か所ある。
+
+| どの `catch` | `try` の中身 | 受け止める失敗 |
+|---|---|---|
+| [auth.ts:29](../frontend/src/api/auth.ts#L29) | `fetch` だけ（24 行目） | 返事が何も届かない（ネットが切れている、など） |
+| [LoginPage.tsx:38](../frontend/src/pages/LoginPage.tsx#L38) | ログイン全部（37 行目） | 届かないときも、401 などのときも |
+
+```
+LoginPage の try ┌──────────────────────────────┐
+                 │ login → auth.ts の仕事        │
+                 │   auth の try ┌───────┐       │
+                 │               │ fetch │       │
+                 │               └───────┘       │
+                 │   届かない → 30 行目で投げる ─┼─┐
+                 │   失敗の番号 → 32 行目で投げる┼─┤
+                 └──────────────────────────────┘ │
+LoginPage の catch（38 行目） ←────────────────────┘
+```
+
+- 失敗の番号（401・500 など）でも、**返事は届いている**ので、`fetch` は成功する。だから、30 行目は通らず、32 行目で別に確かめている。
+- 受け止めるかどうかは、エラーの名前（`ApiError`）では決まらない。名前を使うのは [LoginPage.tsx:39](../frontend/src/pages/LoginPage.tsx#L39) で、**どの文言を出すか**を選ぶため。
+
+| ログインの結果 | 37 行目（`try` の中） | 39 行目（`catch` の中） | 41 行目（`finally` の中） |
+|---|---|---|---|
+| 成功 | 実行 | 飛ばす | 実行 |
+| 失敗 | 実行 | 実行 | 実行 |
+
+- 41 行目を「成功のときだけ」にすると、パスワードを間違えた人は「送信中」のままになる。必ず元に戻したい後片付けを、`finally` に書く（料理なら、成功しても失敗しても、最後に火を止める）。
+
+### `true` と `false`：はい・いいえ
+
+| 行（LoginPage.tsx） | コード | 読み方 |
+|---|---|---|
+| 20 | `useState(false)` | 最初は「送信中？ → いいえ」 |
+| 35 | `setSubmitting(true)` | 「送信中？」の答えを「はい」に書き換える |
+| 41 | `setSubmitting(false)` | 「いいえ」に書き換える（送り終わった） |
+
+- `submitting`（送信中？）に、答えが入る。`setSubmitting` は、その答えを書き換える係。
+- 失敗は、`false` ではなく、`throw`・`catch` のしくみで扱う。
+
 ## 3. 次に足したい言葉（候補）
-`try`・`catch`、`export`・`import`、`function`、`interface`、Java の `private`・`static`・`final`・`public`。
+`export`・`import`、`function`、`interface`、Java の `private`・`static`・`final`・`public`。
