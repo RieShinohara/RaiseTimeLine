@@ -15,7 +15,7 @@
 | `const` | コンスト | 名前を作って、中身を入れる。あとから入れ直さない | [AuthContext.tsx:19](../frontend/src/auth/AuthContext.tsx#L19)、[tokenStorage.ts:12](../frontend/src/auth/tokenStorage.ts#L12) | `let`、`final`（Java） | 2026-11-28 |
 | `let` | レット | 名前を作る。中身は、あとからでも入れられる | [auth.ts:22](../frontend/src/api/auth.ts#L22) | `const` | 2026-11-28 |
 | スコープ | — | 名前が使える範囲（`const`・`let` は、作った `{ }` の中） | [auth.ts:22-34](../frontend/src/api/auth.ts#L22-L34) | `{ }` | 2026-11-28 |
-| `return` | リターン | 関数の仕事をそこで終えて、結果を呼んだ所へ返す | [auth.ts:33-34](../frontend/src/api/auth.ts#L33-L34)、[PostDetailPage.tsx:26](../frontend/src/pages/PostDetailPage.tsx#L26) | `throw` | 2026-11-29 |
+| `return` | リターン | 関数の仕事をそこで終えて、呼んだ所へ戻る（結果があれば返す）。成功でも失敗でも使う | [auth.ts:33-34](../frontend/src/api/auth.ts#L33-L34)、[PostDetailPage.tsx:26](../frontend/src/pages/PostDetailPage.tsx#L26) | `throw` | 2026-11-29 |
 | `throw` | スロー | 仕事をそこで終えて、エラーを投げる | [auth.ts:32](../frontend/src/api/auth.ts#L32)、[AuthService.java:72](../backend/src/main/java/com/example/raisetimeline/auth/AuthService.java#L72) | `return`、`try`、`catch` | 2026-11-29 |
 | `try` | トライ | 失敗するかもしれないことを、やってみる場所 | [auth.ts:23](../frontend/src/api/auth.ts#L23)、[LoginPage.tsx:36](../frontend/src/pages/LoginPage.tsx#L36) | `catch`、`finally` | 2026-11-29 |
 | `catch` | キャッチ | 自分の `try` の中で起きた失敗を、受け止める。うまくいけば、飛ばされる | [auth.ts:29](../frontend/src/api/auth.ts#L29)、[LoginPage.tsx:38](../frontend/src/pages/LoginPage.tsx#L38) | `try`、`throw` | 2026-11-29 |
@@ -72,10 +72,19 @@ try {
 
 どちらも、実行されると、**その下の行には進まない**。
 
-| | 意味 | 呼んだ所での受け取り方 |
-|---|---|---|
-| `return` | うまく終わった。結果を返す | そのまま結果を使う |
-| `throw` | うまくいかなかった。エラーを投げる | `catch` が受け取る |
+| | 意味 | 成功・失敗 | 呼んだ所での受け取り方 |
+|---|---|---|---|
+| `return` | ここで仕事を終えて、戻る | どちらでも使う | 結果があれば、そのまま使う |
+| `throw` | エラーを投げて、対応を任せる | 失敗で使う | `catch` などが受け止める |
+
+失敗でも `return` を使う例（[LoginPage.tsx:30-32](../frontend/src/pages/LoginPage.tsx#L30-L32)）：自分で文言を出してから、終わる。
+
+```ts
+if (!email.trim() || !password) {            // 30 行目：入力が空なら
+  setError('メールアドレスと…入力してください')   // 31 行目：自分で文言を出して
+  return                                     // 32 行目：ここで終了
+}
+```
 
 画面（auth.ts）：
 
@@ -127,6 +136,10 @@ LoginPage の try ┌───────────────────�
 LoginPage の catch（38 行目） ←────────────────────┘
 ```
 
+- 受け止める所は、`throw` と同じ場所とは限らない。投げられたエラーは、**呼んだ側へ順に戻りながら**、受け止める所を探す（auth.ts で投げる → AuthContext は通り過ぎる → LoginPage の `catch`）。
+- サーバー（Java）では、`catch` と書かずに、受け付け係（`ApiExceptionHandler.java` の `@ExceptionHandler`）が受け止めることもある。
+- 誰も受け止めないと、エラーがそのまま残る（画面なら、開発者ツールに `Uncaught` のエラー。サーバーなら、500 番の返事）。
+- 流れをひとことで：`try` でやってみる → 失敗したら `throw` が投げる → どこかの `catch` が受け止めて、対応する。
 - 失敗の番号（401・500 など）でも、**返事は届いている**ので、`fetch` は成功する。だから、30 行目は通らず、32 行目で別に確かめている。
 - 受け止めるかどうかは、エラーの名前（`ApiError`）では決まらない。名前を使うのは [LoginPage.tsx:39](../frontend/src/pages/LoginPage.tsx#L39) で、**どの文言を出すか**を選ぶため。
 
