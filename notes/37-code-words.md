@@ -10,11 +10,13 @@
 |---|---|---|---|---|---|
 | `fetch` | フェッチ | 画面（auth.ts）⇔サーバー（AuthController.java）のやり取り。画面側からお願いを送り、返事を受け取る道具 | [auth.ts:24](../frontend/src/api/auth.ts#L24) | `await`、`res`、JSON | 2026-11-28 |
 | `JSON` | ジェイソン | 通信するときの共通の形（文字） | [auth.ts:26-27](../frontend/src/api/auth.ts#L26-L27)、[34](../frontend/src/api/auth.ts#L34) | `JSON.stringify`、`res.json()` | 2026-11-28 |
-| `async` | エイシンク（アシンクとも） | 中で待つことがある関数の目印。非同期 | [auth.ts:21](../frontend/src/api/auth.ts#L21)、[AuthContext.tsx:18](../frontend/src/auth/AuthContext.tsx#L18) | `await` | 2026-11-28 |
+| `async` | エイシンク（アシンクとも） | 中で待つことがある関数の目印。非同期。元の単語は asynchronous（a＝打ち消し、syn＝一緒に、chron＝時間） | [auth.ts:21](../frontend/src/api/auth.ts#L21)、[AuthContext.tsx:18](../frontend/src/auth/AuthContext.tsx#L18) | `await` | 2026-11-28 |
 | `await` | アウェイト | 時間のかかる仕事が終わるのを待ってから、次へ進む | [auth.ts:24](../frontend/src/api/auth.ts#L24)、[32](../frontend/src/api/auth.ts#L32)、[34](../frontend/src/api/auth.ts#L34) | `async` | 2026-11-28 |
 | `const` | コンスト | 名前を作って、中身を入れる。あとから入れ直さない | [AuthContext.tsx:19](../frontend/src/auth/AuthContext.tsx#L19)、[tokenStorage.ts:12](../frontend/src/auth/tokenStorage.ts#L12) | `let`、`final`（Java） | 2026-11-28 |
 | `let` | レット | 名前を作る。中身は、あとからでも入れられる | [auth.ts:22](../frontend/src/api/auth.ts#L22) | `const` | 2026-11-28 |
 | スコープ | — | 名前が使える範囲（`const`・`let` は、作った `{ }` の中） | [auth.ts:22-34](../frontend/src/api/auth.ts#L22-L34) | `{ }` | 2026-11-28 |
+| `return` | リターン | 関数の仕事をそこで終えて、結果を呼んだ所へ返す | [auth.ts:33-34](../frontend/src/api/auth.ts#L33-L34)、[PostDetailPage.tsx:26](../frontend/src/pages/PostDetailPage.tsx#L26) | `throw` | 2026-11-29 |
+| `throw` | スロー | 仕事をそこで終えて、エラーを投げる | [auth.ts:32](../frontend/src/api/auth.ts#L32)、[AuthService.java:72](../backend/src/main/java/com/example/raisetimeline/auth/AuthService.java#L72) | `return`、`try`、`catch` | 2026-11-29 |
 
 ## 2. 短い説明
 
@@ -62,5 +64,37 @@ try {
 - 前に `const` や `let` が付いていれば「作る」。付いていなければ「すでにある名前に入れる」。
 - 24 行目で `const res = …` と作ると、`res` は `try { }` の中だけのものになり、32〜34 行目から使えない。だから、外で `let` で作っている。
 
+### `return` と `throw`：そこで仕事が終わる
+
+どちらも、実行されると、**その下の行には進まない**。
+
+| | 意味 | 呼んだ所での受け取り方 |
+|---|---|---|
+| `return` | うまく終わった。結果を返す | そのまま結果を使う |
+| `throw` | うまくいかなかった。エラーを投げる | `catch` が受け取る |
+
+画面（auth.ts）：
+
+```ts
+if (!res.ok) throw new ApiError(…)             // 32 行目：失敗（401 など）なら、ここで終了
+if (res.status === 204) return undefined as T  // 33 行目：成功で中身がない（204）なら、ここで終了
+return (await res.json()) as T                 // 34 行目：中身を読んで返して、終了
+```
+
+| 返事の番号 | 終わる行 |
+|---|---|
+| 401（失敗） | 32 |
+| 204（成功。中身なし） | 33 |
+| 200（成功。中身あり） | 34 |
+
+- 32 行目で投げたエラーは、ログインのときは [LoginPage.tsx:38](../frontend/src/pages/LoginPage.tsx#L38) の `catch` が受け取り、画面に文言を出す。
+
+サーバー（AuthService.java）：
+
+- 71 行目の条件に当てはまる（ユーザーがいない、パスワードが違うなど）と、72 行目の `throw` で終了。**74〜80 行目（更新札と通行札を作る）は実行されない**ので、札は渡らない。
+- 投げた `ApiException` は、[ApiExceptionHandler.java:22-25](../backend/src/main/java/com/example/raisetimeline/auth/ApiExceptionHandler.java#L22-L25) が受け取り、401 の返事にする。
+
+画面の部品でも同じ：[PostDetailPage.tsx:26](../frontend/src/pages/PostDetailPage.tsx#L26) は、番号でない URL なら `return` で終わるので、28 行目の `PostDetail` は作られない（通信しない）。
+
 ## 3. 次に足したい言葉（候補）
-`return`、`try`・`catch`、`throw`、`export`・`import`、`function`、`interface`、Java の `private`・`static`・`final`・`public`。
+`try`・`catch`、`export`・`import`、`function`、`interface`、Java の `private`・`static`・`final`・`public`。
