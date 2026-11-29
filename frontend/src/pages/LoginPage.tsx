@@ -6,7 +6,7 @@ import CardContent from '@mui/material/CardContent'
 import Link from '@mui/material/Link'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Link as RouterLink, Navigate, useLocation } from 'react-router-dom'
 import { ApiError } from '../api/auth'
 import { useAuth } from '../auth/useAuth'
@@ -25,7 +25,7 @@ export default function LoginPage() {
   // すでにログイン中なら、トップへ
   if (user) return <Navigate to="/" replace />
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SubmitEvent) {
     e.preventDefault()
     if (!email.trim() || !password) {
       setError('メールアドレスとパスワードを入力してください')

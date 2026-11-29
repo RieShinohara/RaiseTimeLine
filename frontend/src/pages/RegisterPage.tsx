@@ -6,7 +6,7 @@ import CardContent from '@mui/material/CardContent'
 import Link from '@mui/material/Link'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { ApiError, register } from '../api/auth'
 import { validateRegister, type RegisterErrors, type RegisterValues } from '../auth/validators'
@@ -35,7 +35,7 @@ export default function RegisterPage() {
     )
   }
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SubmitEvent) {
     e.preventDefault()
     const found = validateRegister(values)
     setErrors(found)
