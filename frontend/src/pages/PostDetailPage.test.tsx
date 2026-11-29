@@ -95,6 +95,18 @@ test('投稿がないときは、「投稿が見つかりません」と出る',
   expect(screen.getByRole('link', { name: 'タイムラインへ' })).toBeInTheDocument()
 })
 
+// F15：番号でない URL は、サーバーに聞かなくても「ない」と分かる
+test.each(['abc', '1.5', '-1', '1e1', '0x10', '99999999999999999999'])(
+  '/posts/%s は、通信せずに「投稿が見つかりません」と出る',
+  async (id) => {
+    open([])
+    renderApp(`/posts/${id}`)
+    expect(await screen.findByText('投稿が見つかりません')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'タイムラインへ' })).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+  },
+)
+
 test('読み込みに失敗したら理由を出し、「もう一度」でやり直せる', async () => {
   fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
   open([])

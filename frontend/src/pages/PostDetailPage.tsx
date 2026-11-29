@@ -19,9 +19,39 @@ import { useLikeToggle } from '../timeline/useLikeToggle'
 
 // 投稿の詳細画面（/posts/:id）：投稿と、コメント・返信を見る、書く、消す（CMT-6）。ログインなしで見られる
 export default function PostDetailPage() {
-  const { id } = useParams()
+  const { id = '' } = useParams()
+  const postId = Number(id)
+  // 番号（半角の数字だけ）でない URL は、サーバーに聞かずに「見つかりません」（F15）
+  // Number だけだと、'1e1'（=10）や '0x10'（=16）も数になるので、文字の形も確かめる
+  if (!/^[0-9]+$/.test(id) || !Number.isSafeInteger(postId)) return <PostNotFound />
   // 別の投稿の URL に変わったときは、作り直す（前の投稿の状態が、残らないように）
-  return <PostDetail key={id} postId={Number(id)} />
+  return <PostDetail key={id} postId={postId} />
+}
+
+function BackToTimeline() {
+  return (
+    <Link
+      component={RouterLink}
+      to="/"
+      underline="hover"
+      sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
+    >
+      <ArrowBackIcon fontSize="small" />
+      タイムラインへ
+    </Link>
+  )
+}
+
+// URL が番号でないときと、サーバーに投稿がない（404）ときの、両方で使う
+function PostNotFound() {
+  return (
+    <Box>
+      <BackToTimeline />
+      <Typography color="text.secondary" align="center" sx={{ py: 4 }}>
+        投稿が見つかりません
+      </Typography>
+    </Box>
+  )
 }
 
 function PostDetail({ postId }: { postId: number }) {
@@ -51,32 +81,13 @@ function PostDetail({ postId }: { postId: number }) {
   // 投稿・コメントの名前を押すと、その人のプロフィールへ
   const openProfile = (username: string) => void navigate(`/users/${encodeURIComponent(username)}`)
 
-  const back = (
-    <Link
-      component={RouterLink}
-      to="/"
-      underline="hover"
-      sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
-    >
-      <ArrowBackIcon fontSize="small" />
-      タイムラインへ
-    </Link>
-  )
-
-  if (!Number.isInteger(postId) || notFound) {
-    return (
-      <Box>
-        {back}
-        <Typography color="text.secondary" align="center" sx={{ py: 4 }}>
-          投稿が見つかりません
-        </Typography>
-      </Box>
-    )
-  }
+  if (notFound) return <PostNotFound />
 
   return (
     <Box>
-      <Box sx={{ mb: 2 }}>{back}</Box>
+      <Box sx={{ mb: 2 }}>
+        <BackToTimeline />
+      </Box>
 
       {loading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
