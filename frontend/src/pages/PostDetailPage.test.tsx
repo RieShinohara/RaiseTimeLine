@@ -234,6 +234,6 @@ test('いいねは、詳細画面でも押せる。編集・削除のボタン�
 
   expect(screen.queryByRole('button', { name: /の投稿「.*」を(編集|削除)$/ })).not.toBeInTheDocument()
   fetchMock.mockResolvedValueOnce(jsonResponse(200, { likeCount: 1, liked: true }))
-  await userEvent.click(screen.getByRole('button', { name: /にいいねする$/ }))
-  expect(await screen.findByRole('button', { name: /のいいねを取り消す$/ })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: /にいいね（0 件）$/, pressed: false }))
+  expect(await screen.findByRole('button', { name: /にいいね（1 件）$/, pressed: true })).toBeInTheDocument()
 })

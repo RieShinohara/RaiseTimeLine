@@ -20,7 +20,7 @@ interface Props {
   onEdit?: (post: Post) => void
   onDelete?: (post: Post) => void
   // いいねのボタン。渡されたときだけ出す。ログインなしで押されたときの案内は、呼ぶ側が決める。
-  // likePending：送信中（返事が来るまで、押せない）
+  // likePending：送信中（返事が来るまで、押しても何もしない）
   onToggleLike?: (post: Post) => void
   likePending?: boolean
   // コメント数を、詳細画面を開くボタンにする。渡さなければ、数を表示するだけ（詳細画面の中）
@@ -59,18 +59,24 @@ export default function PostCard({
           <Box sx={{ display: 'flex', alignItems: 'center', minHeight: 28 }}>
             {onToggleLike && (
               <>
-                {/* 押した状態は、ハートの形（塗りつぶし）と色で示し、aria-pressed でも伝える。名前は、どの投稿かが分かるように */}
+                {/* 押した状態は、ハートの形（塗りつぶし）と色で示し、読み上げには aria-pressed だけで伝える（F13）。
+                    名前は押しても変えない。どの投稿の、何件かが分かるようにする。
+                    送信中は disabled にしない（フォーカスが外れるため）。aria-disabled と半透明にして、押しても何もしない */}
                 <IconButton
                   size="small"
                   color={post.likedByMe ? 'error' : 'default'}
-                  aria-label={post.likedByMe ? `${target}のいいねを取り消す` : `${target}にいいねする`}
+                  aria-label={`${target}にいいね（${post.likeCount} 件）`}
                   aria-pressed={post.likedByMe}
-                  disabled={likePending}
-                  onClick={() => onToggleLike(post)}
+                  aria-disabled={likePending}
+                  onClick={() => {
+                    if (!likePending) onToggleLike(post)
+                  }}
+                  sx={{ opacity: likePending ? 0.5 : 1 }}
                 >
                   {post.likedByMe ? <FavoriteIcon fontSize="small" /> : <FavoriteBorderIcon fontSize="small" />}
                 </IconButton>
-                <Typography variant="body2" color="text.secondary" sx={{ mr: 1.5, minWidth: '1.5em' }}>
+                {/* 数は、ボタンの名前に入っているので、ここは読み上げない */}
+                <Typography variant="body2" color="text.secondary" aria-hidden sx={{ mr: 1.5, minWidth: '1.5em' }}>
                   {post.likeCount}
                 </Typography>
               </>

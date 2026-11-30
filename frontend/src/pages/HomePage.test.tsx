@@ -359,8 +359,9 @@ test('削除に失敗したら、ダイアログを閉じず、理由を出す�
 })
 
 // ここから：いいね（⑥-2）。DEMO_USER（id 1）でログインして、他の人（id 2）の投稿にいいねする
-function pressedLikeButton(article: HTMLElement) {
-  return within(article).getByRole('button', { name: /のいいねを取り消す$/ })
+// ボタンの名前は固定（数だけが変わる）。押した状態は、pressed で見分ける
+function likeButton(article: HTMLElement, pressed: boolean) {
+  return within(article).getByRole('button', { name: /にいいね（\d+ 件）$/, pressed })
 }
 
 test('ログイン中は、一覧を読むときにも札を付ける（「自分が押したか」が、自分の分として返るように）', async () => {
@@ -388,16 +389,17 @@ test('いいねを押すと、札を付けて PUT で送り、返事を待って
   // 返事は、あとから返す（返事が来るまでの様子を見る）
   let reply: (r: Response) => void = () => {}
   fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => (reply = resolve)))
-  await user.click(within(article).getByRole('button', { name: /にいいねする$/ }))
+  await user.click(likeButton(article, false))
 
-  // 返事の前：数は、そのまま。ボタンは、押せない
+  // 返事の前：数は、そのまま。ボタンは、送信中（もう一度押しても、送らない）
   expect(within(article).getByText('2')).toBeInTheDocument()
-  expect(within(article).getByRole('button', { name: /にいいねする$/ })).toBeDisabled()
+  expect(likeButton(article, false)).toHaveAttribute('aria-disabled', 'true')
+  await user.click(likeButton(article, false))
+  expect(fetchMock).toHaveBeenCalledTimes(2) // 一覧を読んだ 1 回と、いいねの 1 回
 
   reply(jsonResponse(200, { likeCount: 3, liked: true }))
   await waitFor(() => expect(within(article).getByText('3')).toBeInTheDocument())
-  expect(pressedLikeButton(article)).toHaveAttribute('aria-pressed', 'true')
-  expect(pressedLikeButton(article)).toBeEnabled()
+  expect(likeButton(article, true)).toHaveAttribute('aria-disabled', 'false')
 
   const [url, init] = fetchMock.mock.calls[1]
   expect(url).toBe('/api/posts/1/like')
@@ -411,10 +413,10 @@ test('押した状態で押すと、DELETE で取り消して、数が減る', a
   const article = (await screen.findByText('他の人の投稿')).closest('article') as HTMLElement
   fetchMock.mockResolvedValueOnce(jsonResponse(200, { likeCount: 2, liked: false }))
 
-  await user.click(pressedLikeButton(article))
+  await user.click(likeButton(article, true))
 
   await waitFor(() => expect(within(article).getByText('2')).toBeInTheDocument())
-  expect(within(article).getByRole('button', { name: /にいいねする$/ })).toHaveAttribute('aria-pressed', 'false')
+  expect(likeButton(article, false)).toBeInTheDocument()
   expect(fetchMock.mock.calls[1][1].method).toBe('DELETE')
 })
 
@@ -424,12 +426,11 @@ test('いいねに失敗したら、理由を出し、数と押した状態は�
   const article = (await screen.findByText('他の人の投稿')).closest('article') as HTMLElement
   fetchMock.mockResolvedValueOnce(jsonResponse(404, { message: '投稿が見つかりません' }))
 
-  await user.click(within(article).getByRole('button', { name: /にいいねする$/ }))
+  await user.click(likeButton(article, false))
 
   expect(await screen.findByText('うまくいきませんでした（投稿が見つかりません）')).toBeInTheDocument()
   expect(within(article).getByText('2')).toBeInTheDocument()
-  expect(within(article).getByRole('button', { name: /にいいねする$/ })).toHaveAttribute('aria-pressed', 'false')
-  expect(within(article).getByRole('button', { name: /にいいねする$/ })).toBeEnabled()
+  expect(likeButton(article, false)).toHaveAttribute('aria-disabled', 'false')
 })
 
 test('ログインなしでハートを押すと、いいねは送らず、ログインの画面へ案内する', async () => {
@@ -438,7 +439,7 @@ test('ログインなしでハートを押すと、いいねは送らず、ロ�
   renderApp('/')
   const article = (await screen.findByText('他の人の投稿')).closest('article') as HTMLElement
 
-  await user.click(within(article).getByRole('button', { name: /にいいねする$/ }))
+  await user.click(likeButton(article, false))
 
   // 入力欄の名前には、必須の印（ * ）が付くので、正規表現で探す
   expect(await screen.findByLabelText(/メールアドレス/)).toBeInTheDocument()
@@ -452,9 +453,9 @@ test('自分の投稿にも、いいねできる（投稿した本人も、押�
   const article = (await screen.findByText('自分の投稿')).closest('article') as HTMLElement
   fetchMock.mockResolvedValueOnce(jsonResponse(200, { likeCount: 1, liked: true }))
 
-  await user.click(within(article).getByRole('button', { name: /にいいねする$/ }))
+  await user.click(likeButton(article, false))
 
-  await waitFor(() => expect(pressedLikeButton(article)).toBeInTheDocument())
+  await waitFor(() => expect(likeButton(article, true)).toBeInTheDocument())
 })
 
 test('トップ画面を開いたままログインが切れたら、「押した状態」は消える（数は、そのまま見える）', async () => {
@@ -465,10 +466,10 @@ test('トップ画面を開いたままログインが切れたら、「押し�
   fetchMock.mockResolvedValueOnce(jsonResponse(401))
   fetchMock.mockResolvedValueOnce(jsonResponse(401, { message: 'リフレッシュトークンが無効です' }))
 
-  await user.click(pressedLikeButton(article))
+  await user.click(likeButton(article, true))
 
   expect(await screen.findByText(/ログインの期限が切れました/)).toBeInTheDocument()
   // ログインしていない扱いになるので、前の人の「押した状態」は出さない。数は、そのまま
-  expect(within(article).getByRole('button', { name: /にいいねする$/ })).toHaveAttribute('aria-pressed', 'false')
+  expect(likeButton(article, false)).toBeInTheDocument()
   expect(within(article).getByText('3')).toBeInTheDocument()
 })
