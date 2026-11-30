@@ -60,31 +60,42 @@ test('onEdit・onDelete がなければ（他の人の投稿）、ボタンは�
 })
 
 // ここから：いいねのボタン（⑥-2）
-test('いいねのボタン：押していないときは「にいいねする」。数が見え、押した状態ではない', () => {
+// F13：名前は固定（数だけが変わる）。押した状態は、aria-pressed だけで伝える
+test('いいねのボタン：押していないときは、名前に数が入り、押した状態ではない', () => {
   render(<PostCard post={post(1, 'こんにちは', { likeCount: 3 })} onToggleLike={vi.fn()} />)
-  const button = screen.getByRole('button', { name: 'サンプルの投稿「こんにちは」にいいねする' })
+  const button = screen.getByRole('button', { name: 'サンプルの投稿「こんにちは」にいいね（3 件）' })
   expect(button).toHaveAttribute('aria-pressed', 'false')
-  expect(screen.getByText('3')).toBeInTheDocument()
 })
 
-test('いいねのボタン：押した状態では「のいいねを取り消す」になり、押した状態として伝わる', () => {
+test('いいねのボタン：押した状態でも、名前の形は同じで、押した状態として伝わる', () => {
   render(<PostCard post={post(1, 'こんにちは', { likeCount: 4, likedByMe: true })} onToggleLike={vi.fn()} />)
-  const button = screen.getByRole('button', { name: 'サンプルの投稿「こんにちは」のいいねを取り消す' })
+  const button = screen.getByRole('button', { name: 'サンプルの投稿「こんにちは」にいいね（4 件）' })
   expect(button).toHaveAttribute('aria-pressed', 'true')
-  expect(screen.getByText('4')).toBeInTheDocument()
+})
+
+test('いいねの数は見えるが、単独では読み上げない（ボタンの名前に入っている）', () => {
+  render(<PostCard post={post(1, 'こんにちは', { likeCount: 3 })} onToggleLike={vi.fn()} />)
+  expect(screen.getByText('3')).toHaveAttribute('aria-hidden', 'true')
 })
 
 test('いいねのボタンを押すと、その投稿を渡して onToggleLike が呼ばれる', async () => {
   const onToggleLike = vi.fn()
   const target = post(7, '押す', { likeCount: 1 })
   render(<PostCard post={target} onToggleLike={onToggleLike} />)
-  await userEvent.click(screen.getByRole('button', { name: /にいいねする$/ }))
+  await userEvent.click(screen.getByRole('button', { name: /にいいね（1 件）$/ }))
   expect(onToggleLike).toHaveBeenCalledWith(target)
 })
 
-test('送信中（likePending）は、いいねのボタンが押せない', () => {
-  render(<PostCard post={post(1, '送信中')} onToggleLike={vi.fn()} likePending />)
-  expect(screen.getByRole('button', { name: /にいいねする$/ })).toBeDisabled()
+test('送信中（likePending）は、押しても何も起きないが、フォーカスは置ける', async () => {
+  const onToggleLike = vi.fn()
+  render(<PostCard post={post(1, '送信中')} onToggleLike={onToggleLike} likePending />)
+  const button = screen.getByRole('button', { name: /にいいね（0 件）$/ })
+  expect(button).toHaveAttribute('aria-disabled', 'true')
+  // disabled にすると、フォーカスが外れるので、使わない
+  expect(button).toBeEnabled()
+  await userEvent.click(button)
+  expect(button).toHaveFocus()
+  expect(onToggleLike).not.toHaveBeenCalled()
 })
 
 test('2 つの投稿のいいねのボタンは、名前で区別できる', () => {
