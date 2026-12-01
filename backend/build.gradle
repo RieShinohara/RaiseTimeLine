@@ -33,6 +33,9 @@ dependencies {
 	implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
 	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
 	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+	// 画像の保存先の AWS S3（AWS 公式の部品。使うのは S3 だけ）。版は BOM でまとめて固定する
+	implementation platform('software.amazon.awssdk:bom:2.59.14')
+	implementation 'software.amazon.awssdk:s3'
 	runtimeOnly 'org.flywaydb:flyway-database-postgresql'
 	runtimeOnly 'org.postgresql:postgresql'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
@@ -49,6 +52,10 @@ tasks.named('test') {
 	useJUnitPlatform()
 	// テスト専用の、ダミーの署名の鍵（本物ではない。本物は .env に書く）
 	environment 'JWT_SECRET', 'test-only-secret-test-only-secret-test-only-secret-0123'
+	// テストは、本物の S3 に触れない（画像の置き場所は代役にする）。万一呼んでも届かないように、にせの名前と鍵にする
+	environment 'S3_BUCKET_NAME', 'test-only-bucket'
+	environment 'AWS_ACCESS_KEY_ID', 'test-only'
+	environment 'AWS_SECRET_ACCESS_KEY', 'test-only'
 	finalizedBy 'jacocoTestReport'
 }
 

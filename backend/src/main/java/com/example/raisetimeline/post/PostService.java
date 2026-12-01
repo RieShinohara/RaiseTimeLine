@@ -4,14 +4,20 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.raisetimeline.auth.ApiException;
 import com.example.raisetimeline.comment.CommentMapper;
 import com.example.raisetimeline.comment.CommentMapper.CommentCount;
+import com.example.raisetimeline.image.ImageFile;
+import com.example.raisetimeline.image.ImageStorage;
 import com.example.raisetimeline.post.PostDtos.NewCountResponse;
 import com.example.raisetimeline.post.PostDtos.PostPageResponse;
 import com.example.raisetimeline.post.PostDtos.PostResponse;
@@ -22,14 +28,19 @@ public class PostService {
 
 	static final int MAX_SIZE = 50;
 
+	private static final Logger LOG = LoggerFactory.getLogger(PostService.class);
+
 	private final PostMapper postMapper;
 	private final PostLikeMapper postLikeMapper;
 	private final CommentMapper commentMapper;
+	private final ImageStorage imageStorage;
 
-	public PostService(PostMapper postMapper, PostLikeMapper postLikeMapper, CommentMapper commentMapper) {
+	public PostService(PostMapper postMapper, PostLikeMapper postLikeMapper, CommentMapper commentMapper,
+			ImageStorage imageStorage) {
 		this.postMapper = postMapper;
 		this.postLikeMapper = postLikeMapper;
 		this.commentMapper = commentMapper;
+		this.imageStorage = imageStorage;
 	}
 
 	// before：この id より古い投稿を返す（空なら最新から）。size：1〜50
@@ -89,7 +100,7 @@ public class PostService {
 						.collect(Collectors.toMap(CommentCount::postId, CommentCount::commentCount));
 		List<PostResponse> posts = page.stream()
 				// いいね・コメントが 0 件の投稿は、まとめて数えた結果に出てこないので、0 にする
-				.map(post -> PostResponse.from(post, likeCounts.getOrDefault(post.getId(), 0L),
+				.map(post -> PostResponse.from(post, imageUrl(post), likeCounts.getOrDefault(post.getId(), 0L),
 						likedByMe.contains(post.getId()), commentCounts.getOrDefault(post.getId(), 0L)))
 				.toList();
 		return new PostPageResponse(posts, hasNext);
@@ -107,7 +118,8 @@ public class PostService {
 	private PostResponse toResponse(Post post, Long userId) {
 		long likeCount = postLikeMapper.countByPostId(post.getId());
 		boolean likedByMe = userId != null && postLikeMapper.exists(post.getId(), userId);
-		return PostResponse.from(post, likeCount, likedByMe, commentMapper.countByPostId(post.getId()));
+		return PostResponse.from(post, imageUrl(post), likeCount, likedByMe,
+				commentMapper.countByPostId(post.getId()));
 	}
 
 	// after より新しい（id が大きい）投稿の件数。ログイン中なら、自分の投稿は数えない
@@ -120,13 +132,56 @@ public class PostService {
 		return new NewCountResponse(count);
 	}
 
-	public PostResponse create(Long userId, String body) {
+	// image：付ける画像（なければ null）
+	public PostResponse create(Long userId, String body, MultipartFile image) {
+		// 順番：画像の確認 → S3 に保存 → DB に保存。S3 に保存できなければ、投稿は作らない
+		String imageKey = image == null ? null : saveImage(ImageFile.from(image));
 		Post post = new Post();
 		post.setUserId(userId);
 		post.setBody(body);
-		postMapper.insert(post);
+		post.setImageKey(imageKey);
+		try {
+			postMapper.insert(post);
+		}
+		catch (RuntimeException e) {
+			// DB に保存できなかったら、先に置いた画像を消す（どの投稿にも付かない画像を残さない）
+			deleteImageQuietly(imageKey);
+			throw e;
+		}
 		// できたばかりなので、いいね・コメントは 0 件
-		return PostResponse.from(postMapper.findById(post.getId()), 0, false, 0);
+		Post created = postMapper.findById(post.getId());
+		return PostResponse.from(created, imageUrl(created), 0, false, 0);
+	}
+
+	// 保存した画像の、置き場所の名前を返す。名前は、推測できないもの（IMG-1）
+	private String saveImage(ImageFile file) {
+		String key = "posts/" + UUID.randomUUID() + "." + file.type().extension();
+		try {
+			imageStorage.save(key, file.data(), file.type().contentType());
+		}
+		catch (RuntimeException e) {
+			LOG.error("画像を保存できませんでした: {}", key, e);
+			throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "画像を保存できませんでした");
+		}
+		return key;
+	}
+
+	// 消せなくても、利用者の操作は失敗にしない（ログに残す。画像が S3 に残ることがある）
+	private void deleteImageQuietly(String key) {
+		if (key == null) {
+			return;
+		}
+		try {
+			imageStorage.delete(key);
+		}
+		catch (RuntimeException e) {
+			LOG.warn("画像を削除できませんでした: {}", key, e);
+		}
+	}
+
+	// 画像のない投稿は、null
+	private String imageUrl(Post post) {
+		return post.getImageKey() == null ? null : imageStorage.publicUrl(post.getImageKey());
 	}
 
 	public PostResponse update(Long userId, Long id, String body) {
@@ -144,9 +199,13 @@ public class PostService {
 	}
 
 	public void delete(Long userId, Long id) {
-		findOwned(userId, id);
-		// すでに消えていても（確認のあとに、ほかで消された）、結果は同じ「消えている」ので、件数は見ない
-		postMapper.deleteById(id, userId);
+		Post post = findOwned(userId, id);
+		// すでに消えていても（確認のあとに、ほかで消された）、結果は同じ「消えている」ので、エラーにしない。
+		// 画像は、この呼び出しで投稿を消せたときに、DB のあとで消す（POST-2）。
+		// 逆の順だと、DB の削除に失敗したとき、画像の消えた投稿が残る
+		if (postMapper.deleteById(id, userId) > 0) {
+			deleteImageQuietly(post.getImageKey());
+		}
 	}
 
 	private static ApiException notFound() {

@@ -1,17 +1,21 @@
 package com.example.raisetimeline.post;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.raisetimeline.post.PostDtos.NewCountResponse;
 import com.example.raisetimeline.post.PostDtos.PostPageResponse;
@@ -65,10 +69,20 @@ public class PostController {
 		return postService.get(id, userId);
 	}
 
-	@PostMapping
+	// 画像のない投稿（JSON で送る）
+	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseStatus(HttpStatus.CREATED)
 	public PostResponse create(@Valid @RequestBody PostRequest request, @AuthenticationPrincipal Long userId) {
-		return postService.create(userId, request.body());
+		return postService.create(userId, request.body(), null);
+	}
+
+	// 画像つきの投稿（multipart/form-data で、body と image を送る。image は省略できる）。
+	// URL と方式は上と同じで、送り方（Content-Type）で、どちらが受けるかが決まる
+	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	@ResponseStatus(HttpStatus.CREATED)
+	public PostResponse createWithImage(@Valid @ModelAttribute PostRequest request,
+			@RequestPart(name = "image", required = false) MultipartFile image, @AuthenticationPrincipal Long userId) {
+		return postService.create(userId, request.body(), image);
 	}
 
 	@PutMapping("/{id}")

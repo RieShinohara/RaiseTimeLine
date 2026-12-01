@@ -20,8 +20,9 @@ public final class PostDtos {
 			String body) {
 
 		public PostRequest {
+			// 画像つきの投稿（multipart）では、ブラウザが改行を CR+LF（2 文字）で送るので、LF（1 文字）にそろえる。
 			// strip() は、全角の空白も取る（trim() は、半角の空白と制御文字だけ）
-			body = body == null ? null : body.strip();
+			body = body == null ? null : body.replace("\r\n", "\n").strip();
 		}
 
 	}
@@ -32,14 +33,14 @@ public final class PostDtos {
 
 	// updatedAt が空でなければ、「編集済み」（POST-1）。
 	// likeCount：いいねの数。likedByMe：ログイン中の自分が押したか（ログインなしは、常に false）。
-	// commentCount：コメントの数（返信を含む合計）
+	// commentCount：コメントの数（返信を含む合計）。imageUrl：画像の URL（画像がなければ null）
 	public record PostResponse(Long id, String body, Instant createdAt, Instant updatedAt, AuthorResponse author,
-			long likeCount, boolean likedByMe, long commentCount) {
+			long likeCount, boolean likedByMe, long commentCount, String imageUrl) {
 
-		static PostResponse from(Post post, long likeCount, boolean likedByMe, long commentCount) {
+		static PostResponse from(Post post, String imageUrl, long likeCount, boolean likedByMe, long commentCount) {
 			return new PostResponse(post.getId(), post.getBody(), post.getCreatedAt(), post.getUpdatedAt(),
 					new AuthorResponse(post.getUserId(), post.getUsername(), post.getDisplayName()),
-					likeCount, likedByMe, commentCount);
+					likeCount, likedByMe, commentCount, imageUrl);
 		}
 
 	}
