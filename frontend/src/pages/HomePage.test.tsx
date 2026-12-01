@@ -18,6 +18,7 @@ function post(id: number, body: string, extra: Partial<Post> = {}): Post {
     likeCount: 0,
     commentCount: 0,
     likedByMe: false,
+    imageUrl: null,
     ...extra,
   }
 }

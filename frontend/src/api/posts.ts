@@ -21,6 +21,8 @@ export interface Post {
   likedByMe: boolean
   // コメントの数（返信を含む合計）
   commentCount: number
+  // 画像の URL（画像がなければ null）
+  imageUrl: string | null
 }
 
 export interface PostPage {
@@ -107,9 +109,19 @@ function jsonBody(body: string): RequestInit {
   return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body }) }
 }
 
-// 投稿する
-export async function createPost(body: string): Promise<Post> {
-  const res = await callWithLogin('/api/posts', { method: 'POST', ...jsonBody(body) })
+// ファイルも一緒に送る形（multipart/form-data）。Content-Type は指定しない
+// （ブラウザが、区切りの目印を付けて、自動で決める。自分で書くと、サーバーが読めなくなる）
+function formBody(body: string, image: File): RequestInit {
+  const form = new FormData()
+  form.set('body', body)
+  form.set('image', image)
+  return { body: form }
+}
+
+// 投稿する。image：付ける画像（なければ、今までどおり JSON で送る）
+export async function createPost(body: string, image?: File): Promise<Post> {
+  const content = image ? formBody(body, image) : jsonBody(body)
+  const res = await callWithLogin('/api/posts', { method: 'POST', ...content })
   return (await res.json()) as Post
 }
 

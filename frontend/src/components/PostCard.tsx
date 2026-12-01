@@ -10,6 +10,7 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
+import { useState } from 'react'
 import type { Post } from '../api/posts'
 import AuthorName from './AuthorName'
 import { excerpt, formatDateTime } from '../timeline/format'
@@ -27,6 +28,29 @@ interface Props {
   onOpenComments?: (post: Post) => void
   // 表示名・@ユーザー名を、プロフィールを開くリンクにする。渡さなければ、表示するだけ（プロフィールの画面の中）
   onOpenAuthor?: (username: string) => void
+}
+
+// 投稿の画像。切り抜かず、全体を見せる。読み込めないとき（置き場所にない、など）は、案内を出す
+function PostImage({ src, alt }: { src: string; alt: string }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) {
+    return (
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+        画像を表示できませんでした
+      </Typography>
+    )
+  }
+  return (
+    <Box
+      component="img"
+      src={src}
+      alt={alt}
+      // 画面の近くに来てから読み込む
+      loading="lazy"
+      onError={() => setFailed(true)}
+      sx={{ display: 'block', mt: 1, maxWidth: '100%', maxHeight: 400, borderRadius: '8px' }}
+    />
+  )
 }
 
 // 投稿 1 件のカード
@@ -56,6 +80,7 @@ export default function PostCard({
           </Box>
           {/* 本文は、文字として表示する（HTML として解釈しない）。改行は、そのまま見せる */}
           <Typography sx={{ mt: 0.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{post.body}</Typography>
+          {post.imageUrl && <PostImage key={post.imageUrl} src={post.imageUrl} alt={`${target}の画像`} />}
           <Box sx={{ display: 'flex', alignItems: 'center', minHeight: 28 }}>
             {onToggleLike && (
               <>

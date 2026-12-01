@@ -14,6 +14,7 @@ function post(id: number, body: string, extra: Partial<Post> = {}): Post {
     author: { id: 1, username: 'sample_user', displayName: 'サンプル' },
     likeCount: 0,
     likedByMe: false,
+    imageUrl: null,
     commentCount: 0,
     ...extra,
   }

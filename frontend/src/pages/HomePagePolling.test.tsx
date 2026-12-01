@@ -23,6 +23,7 @@ function post(id: number, body: string, createdAt = TOP_CREATED_AT, authorId = 2
     likeCount: 0,
     commentCount: 0,
     likedByMe: false,
+    imageUrl: null,
   }
 }
 

@@ -19,6 +19,7 @@ const POST: Post = {
   likeCount: 0,
   commentCount: 0,
   likedByMe: false,
+  imageUrl: null,
 }
 
 beforeEach(() => {
