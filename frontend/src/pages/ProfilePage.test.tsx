@@ -32,6 +32,7 @@ function post(id: number, body: string): Post {
     likeCount: 0,
     commentCount: 0,
     likedByMe: false,
+    imageUrl: null,
   }
 }
 

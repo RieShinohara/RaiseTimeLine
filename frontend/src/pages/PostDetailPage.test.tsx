@@ -21,6 +21,7 @@ function post(extra: Partial<Post> = {}): Post {
     likeCount: 0,
     commentCount: 0,
     likedByMe: false,
+    imageUrl: null,
     ...extra,
   }
 }

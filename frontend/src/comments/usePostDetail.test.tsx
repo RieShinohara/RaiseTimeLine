@@ -16,6 +16,7 @@ const POST: Post = {
   likeCount: 0,
   commentCount: 0,
   likedByMe: false,
+  imageUrl: null,
 }
 
 function item(id: number, body: string): CommentItem {

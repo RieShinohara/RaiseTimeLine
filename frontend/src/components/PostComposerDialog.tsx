@@ -7,6 +7,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import TextField from '@mui/material/TextField'
 import { useState, type SubmitEvent } from 'react'
 import { createPost, updatePost, type Post } from '../api/posts'
+import ImagePicker from './ImagePicker'
 import { useRestoreFocusOnClose } from './useRestoreFocusOnClose'
 
 // サーバーと同じ数え方（Java の文字数＝JavaScript の length。絵文字などは、2 文字分に数える）
@@ -24,6 +25,8 @@ interface Props {
 // 「＋ 投稿する」「編集」で開く、投稿のモーダル（POST-5。編集も、同じモーダルを使う）
 export default function PostComposerDialog({ open, onClose, onDone, editing }: Props) {
   const [body, setBody] = useState(editing?.body ?? '')
+  // 付ける画像（新しい投稿だけ。編集では、画像を変えられない。POST-3）
+  const [image, setImage] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -34,8 +37,14 @@ export default function PostComposerDialog({ open, onClose, onDone, editing }: P
 
   function close() {
     setBody(editing?.body ?? '')
+    setImage(null)
     setError(null)
     onClose()
+  }
+
+  function save(): Promise<Post> {
+    if (editing) return updatePost(editing.id, body)
+    return image ? createPost(body, image) : createPost(body)
   }
 
   async function handleSubmit(e: SubmitEvent) {
@@ -44,7 +53,7 @@ export default function PostComposerDialog({ open, onClose, onDone, editing }: P
     setSubmitting(true)
     setError(null)
     try {
-      const post = editing ? await updatePost(editing.id, body) : await createPost(body)
+      const post = await save()
       onDone(post)
       close()
     } catch (err) {
@@ -89,6 +98,8 @@ export default function PostComposerDialog({ open, onClose, onDone, editing }: P
             error={tooLong}
             helperText={`${body.length} / ${MAX_POST_LENGTH}${tooLong ? '（280 文字までです）' : ''}`}
           />
+          {/* 開くたびに、前の案内が残らないように、閉じている間は作らない */}
+          {!editing && open && <ImagePicker image={image} onChange={setImage} disabled={submitting} />}
         </DialogContent>
         <DialogActions>
           <Button onClick={close} disabled={submitting}>

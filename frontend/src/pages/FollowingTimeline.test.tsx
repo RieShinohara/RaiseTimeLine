@@ -19,6 +19,7 @@ function post(id: number, body: string, authorId = 2): Post {
     likeCount: 0,
     commentCount: 0,
     likedByMe: false,
+    imageUrl: null,
   }
 }
 
