@@ -25,8 +25,9 @@ RaiseTimeLine を、自分の PC で動かすための手順です。コマン�
 2. `.env` を開いて、`...` の所を書き換える。
    - `POSTGRES_PASSWORD`：好きなパスワード（ローカル専用）
    - `JWT_SECRET`：32 文字以上のランダムな文字列（ログインの札に署名する鍵）
+   - `S3_BUCKET_NAME`：画像を置くバケット名。`terraform/` で `terraform output -raw image_bucket_name` を実行すると出る（人に見せない）。画像つきの投稿を使うには、この PC で AWS CLI の設定も要る。空でも、アプリは起動する
 
-`.env` を作ってあれば、この手順は、もう要りません。
+`.env` を作ってあれば、この手順は、もう要りません。ただし、`S3_BUCKET_NAME` の行がない古い `.env` は、足してください。
 
 ## 3. 起動する
 

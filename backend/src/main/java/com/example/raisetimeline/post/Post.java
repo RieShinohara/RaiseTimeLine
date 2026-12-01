@@ -10,6 +10,8 @@ public class Post {
 	private String body;
 	private Instant createdAt;
 	private Instant updatedAt;
+	// 画像の置き場所の名前（S3 のキー）。画像がなければ null
+	private String imageKey;
 	// 以下の 2 つは、users 表から。読むときだけ入る
 	private String username;
 	private String displayName;
@@ -52,6 +54,14 @@ public class Post {
 
 	public void setUpdatedAt(Instant updatedAt) {
 		this.updatedAt = updatedAt;
+	}
+
+	public String getImageKey() {
+		return imageKey;
+	}
+
+	public void setImageKey(String imageKey) {
+		this.imageKey = imageKey;
 	}
 
 	public String getUsername() {

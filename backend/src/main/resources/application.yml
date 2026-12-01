@@ -1,9 +1,17 @@
 server:
   # この PC（127.0.0.1）からだけつなげる。AWS に置くときは、Nginx が窓口になる（localhost:8080 へ渡す）ので、このままでよい
   address: 127.0.0.1
+  tomcat:
+    # 大きすぎるファイルを断るとき、残りを読み捨てる量。小さいと、理由を返す前に接続が切れる
+    max-swallow-size: 20MB
 spring:
   application:
     name: raisetimeline
+  servlet:
+    multipart:
+      # 画像は 5MB まで（IMG-3。ImageFile.MAX_BYTES と合わせる）。request は、本文などを足した全体の上限
+      max-file-size: 5MB
+      max-request-size: 6MB
   config:
     # リポジトリ直下の .env から、DBの接続情報を読み込む（backend/ から見て1つ上）
     import: optional:file:../.env[.properties]
@@ -21,6 +29,10 @@ mybatis:
     # DB の列名（created_at）を、Java の項目名（createdAt）に自動で結びつける
     map-underscore-to-camel-case: true
 app:
+  s3:
+    # 画像を置くバケット名。.env の S3_BUCKET_NAME から読む（リポジトリには入れない）。鍵は、ここに書かない
+    bucket: ${S3_BUCKET_NAME:}
+    region: ${S3_REGION:ap-northeast-1}
   jwt:
     # 署名の鍵。.env の JWT_SECRET から読む（リポジトリには入れない）。32 文字以上
     secret: ${JWT_SECRET}

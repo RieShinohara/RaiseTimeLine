@@ -18,6 +18,7 @@
 | 認証 | **Spring Security ＋ JWT**（`jjwt`）。パスワードは BCrypt | 2026-11-14 決定、2026-11-15 更新（[01 認証](features/01-auth.md) 3.5）。**アクセストークン 15 分 ＋ リフレッシュトークン 7 日**（リフレッシュは UUID で DB に保存）。JWT の署名の鍵は、リポジトリに入れない |
 | SQL の書き場所 | **XML ファイル**（`backend/src/main/resources/mapper/` の、Mapper と同じ名前の XML）。Java の Mapper は、メソッドの宣言だけ | 2026-11-20 ユーザーが決定（Issue #135）。講義で、アノテーション方式より XML 方式が勧められた。混在させると「どこに SQL があるか」で迷うので、5 つの Mapper すべてを XML に統一。場所は `application.yml` の `mybatis.mapper-locations` |
 | DB の構造の管理 | Flyway | 移行ファイルは `backend/src/main/resources/db/migration`（V1〜）。JPA は使わないので、`ddl-auto` はない（MyBatis に変更したため） |
+| 画像の保存 | **AWS SDK for Java v2**（`software.amazon.awssdk:s3`。AWS 公式）2.59.14 | 2026-12-01 に導入（Issue #193）。版は BOM で固定（導入時点の、Maven Central の最新）。鍵は書かず、AWS CLI の設定・IAM ロールを、部品が自動で使う |
 | 画面 | React 19.3.1 ＋ TypeScript 7.0.2 | |
 | 画面のビルド | Vite 8.3.8 | |
 | 画面の URL の切り替え（ルーター） | **`react-router-dom`** 7.18.5 | 認証の画面（講義 27）で導入。ログイン・登録・タイムライン・投稿の詳細画面（`/posts/:id`）の切り替えに使う |

@@ -14,6 +14,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+
+import com.example.raisetimeline.image.ImageFile;
 
 // エラーを、{"message": "..."} の形にそろえて返す
 @RestControllerAdvice
@@ -49,6 +52,13 @@ public class ApiExceptionHandler {
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
 	ResponseEntity<Map<String, String>> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "指定された値が正しくありません"));
+	}
+
+	// 送られたファイルが、上限（application.yml の spring.servlet.multipart）を超えた
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	ResponseEntity<Map<String, String>> handleTooLarge(MaxUploadSizeExceededException e) {
+		return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE)
+				.body(Map.of("message", ImageFile.TOO_LARGE_MESSAGE));
 	}
 
 	// 入力の DTO（record）の項目名を、書いた順に返す。record でなければ、空
