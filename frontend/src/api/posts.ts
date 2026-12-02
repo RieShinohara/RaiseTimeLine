@@ -7,6 +7,8 @@ export interface PostAuthor {
   id: number
   username: string
   displayName: string
+  // アイコン画像の URL（未設定は null）
+  iconUrl: string | null
 }
 
 export interface Post {

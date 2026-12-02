@@ -15,7 +15,7 @@ const POST: Post = {
   body: '直そうとしている投稿',
   createdAt: '2026-11-22T05:30:00Z',
   updatedAt: null,
-  author: { id: 1, username: 'demo_user', displayName: 'デモ' },
+  author: { id: 1, username: 'demo_user', displayName: 'デモ', iconUrl: null },
   likeCount: 0,
   commentCount: 0,
   likedByMe: false,

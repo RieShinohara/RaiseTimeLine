@@ -14,6 +14,7 @@ function member(id: number, extra: Partial<FollowUser> = {}): FollowUser {
     username: `member_${id}`,
     displayName: `メンバー${id}`,
     bio: null,
+    iconUrl: null,
     followedByMe: false,
     ...extra,
   }
@@ -28,6 +29,7 @@ const OWNER: Profile = {
   username: 'owner_user',
   displayName: '持ち主',
   bio: null,
+  iconUrl: null,
   followingCount: 2,
   followerCount: 3,
   followedByMe: false,

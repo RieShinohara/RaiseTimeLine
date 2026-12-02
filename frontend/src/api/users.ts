@@ -10,6 +10,8 @@ export interface Profile {
   displayName: string
   // 未設定は null
   bio: string | null
+  // アイコン画像の URL（未設定は null）
+  iconUrl: string | null
   followingCount: number
   followerCount: number
   // ログイン中の自分が、この人をフォローしているか（ログインなしは、常に false）
@@ -58,6 +60,21 @@ export async function updateProfile(username: string, input: { displayName: stri
   return (await res.json()) as Profile
 }
 
+// アイコン画像を設定・差し替える（本人だけ。multipart で送る。Content-Type は、ブラウザに任せる）。
+// 返事は、直したあとのプロフィール
+export async function uploadIcon(username: string, image: File): Promise<Profile> {
+  const form = new FormData()
+  form.set('image', image)
+  const res = await callWithLogin(`/api/users/${encodeURIComponent(username)}/icon`, { method: 'PUT', body: form })
+  return (await res.json()) as Profile
+}
+
+// アイコン画像を外す（本人だけ。未設定でも、結果は同じ）
+export async function removeIcon(username: string): Promise<Profile> {
+  const res = await callWithLogin(`/api/users/${encodeURIComponent(username)}/icon`, { method: 'DELETE' })
+  return (await res.json()) as Profile
+}
+
 // フォローする（何回押しても、結果は同じ）。ログインが要る
 export async function followUser(username: string): Promise<FollowState> {
   const res = await callWithLogin(`/api/users/${encodeURIComponent(username)}/follow`, { method: 'PUT' })
@@ -77,6 +94,7 @@ export interface FollowUser {
   username: string
   displayName: string
   bio: string | null
+  iconUrl: string | null
   followedByMe: boolean
 }
 

@@ -11,7 +11,7 @@ function post(id: number, body: string, extra: Partial<Post> = {}): Post {
     body,
     createdAt: '2026-11-17T05:30:00Z',
     updatedAt: null,
-    author: { id: 1, username: 'sample_user', displayName: 'サンプル' },
+    author: { id: 1, username: 'sample_user', displayName: 'サンプル', iconUrl: null },
     likeCount: 0,
     likedByMe: false,
     imageUrl: null,

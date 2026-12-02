@@ -1,4 +1,4 @@
-import Avatar from '@mui/material/Avatar'
+import UserAvatar from './UserAvatar'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
@@ -24,8 +24,7 @@ export default function UserCard({ person, isMe, pending, onToggleFollow, onOpen
   return (
     <Card component="li" variant="outlined">
       <CardContent sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-        {/* アイコン画像は、S3 のときに作る。それまでは、表示名の頭文字 */}
-        <Avatar aria-hidden>{Array.from(person.displayName)[0] ?? '?'}</Avatar>
+        <UserAvatar displayName={person.displayName} iconUrl={person.iconUrl} />
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>
           <Box sx={{ display: 'flex' }}>
             <AuthorName displayName={person.displayName} username={person.username} onOpen={onOpenProfile} />
