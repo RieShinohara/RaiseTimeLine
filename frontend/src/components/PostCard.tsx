@@ -3,7 +3,7 @@ import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import FavoriteIcon from '@mui/icons-material/Favorite'
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
-import Avatar from '@mui/material/Avatar'
+import UserAvatar from './UserAvatar'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
@@ -69,8 +69,7 @@ export default function PostCard({
   return (
     <Card component="article" variant="outlined">
       <CardContent sx={{ display: 'flex', gap: 1.5 }}>
-        {/* アイコン画像は、プロフィールの機能で作る。それまでは、表示名の頭文字 */}
-        <Avatar aria-hidden>{Array.from(author.displayName)[0] ?? '?'}</Avatar>
+        <UserAvatar displayName={author.displayName} iconUrl={author.iconUrl} />
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
             <AuthorName displayName={author.displayName} username={author.username} onOpen={onOpenAuthor} />

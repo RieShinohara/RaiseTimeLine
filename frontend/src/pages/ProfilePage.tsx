@@ -1,6 +1,6 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import Alert from '@mui/material/Alert'
-import Avatar from '@mui/material/Avatar'
+import UserAvatar from '../components/UserAvatar'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -101,10 +101,7 @@ function Profile({ username }: { username: string }) {
       {profile && (
         <>
           <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
-            {/* アイコン画像は、画像の保存先（S3）を作るときに、投稿の画像と一緒に作る。それまでは、表示名の頭文字 */}
-            <Avatar aria-hidden sx={{ width: 64, height: 64, fontSize: 28 }}>
-              {Array.from(profile.displayName)[0] ?? '?'}
-            </Avatar>
+            <UserAvatar displayName={profile.displayName} iconUrl={profile.iconUrl} size={64} />
             <Box sx={{ minWidth: 0, flexGrow: 1 }}>
               <Typography component="h2" variant="h5" sx={{ fontWeight: 'bold', overflowWrap: 'anywhere' }}>
                 {profile.displayName}

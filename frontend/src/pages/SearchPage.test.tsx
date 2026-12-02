@@ -9,7 +9,15 @@ import { jsonResponse, renderApp } from '../test-utils/render'
 const ME = { id: 1, email: 'demo@example.com', username: 'demo_user', displayName: 'デモ' }
 
 function person(id: number, extra: Partial<FollowUser> = {}): FollowUser {
-  return { id, username: `member_${id}`, displayName: `メンバー${id}`, bio: null, followedByMe: false, ...extra }
+  return {
+    id,
+    username: `member_${id}`,
+    displayName: `メンバー${id}`,
+    bio: null,
+    iconUrl: null,
+    followedByMe: false,
+    ...extra,
+  }
 }
 
 function page(users: FollowUser[], hasNext = false): FollowUserPage {

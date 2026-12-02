@@ -2,14 +2,14 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { CommentItem, CommentList, Reply } from '../api/comments'
-import type { Post } from '../api/posts'
+import type { Post, PostAuthor } from '../api/posts'
 import { saveSession } from '../auth/tokenStorage'
 import { jsonResponse, renderApp } from '../test-utils/render'
 
 // サンプルは、すべて架空（実在の人・アドレスではない）。ログイン中の人は id=1、投稿した人は id=2、コメントした人は id=3
 const ME = { id: 1, email: 'demo@example.com', username: 'demo_user', displayName: 'デモ' }
-const POST_AUTHOR = { id: 2, username: 'post_user', displayName: '投稿者' }
-const OTHER = { id: 3, username: 'other_user', displayName: '別の人' }
+const POST_AUTHOR = { id: 2, username: 'post_user', displayName: '投稿者', iconUrl: null }
+const OTHER = { id: 3, username: 'other_user', displayName: '別の人', iconUrl: null }
 
 function post(extra: Partial<Post> = {}): Post {
   return {
@@ -26,12 +26,17 @@ function post(extra: Partial<Post> = {}): Post {
   }
 }
 
-function reply(id: number, body: string, author = OTHER): Reply {
-  return { id, body, createdAt: '2026-11-18T06:10:00Z', author }
+function reply(id: number, body: string, author: Omit<PostAuthor, 'iconUrl'> = OTHER): Reply {
+  return { id, body, createdAt: '2026-11-18T06:10:00Z', author: { ...author, iconUrl: null } }
 }
 
-function comment(id: number, body: string, replies: Reply[] = [], author = OTHER): CommentItem {
-  return { id, body, createdAt: '2026-11-18T06:00:00Z', author, replies }
+function comment(
+  id: number,
+  body: string,
+  replies: Reply[] = [],
+  author: Omit<PostAuthor, 'iconUrl'> = OTHER,
+): CommentItem {
+  return { id, body, createdAt: '2026-11-18T06:00:00Z', author: { ...author, iconUrl: null }, replies }
 }
 
 function list(comments: CommentItem[]): CommentList {

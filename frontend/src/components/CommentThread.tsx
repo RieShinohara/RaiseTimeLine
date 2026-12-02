@@ -1,4 +1,4 @@
-import Avatar from '@mui/material/Avatar'
+import UserAvatar from './UserAvatar'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
@@ -41,9 +41,7 @@ function CommentRow({
   const target = `${author.displayName}のコメント「${excerpt(item.body)}」`
   return (
     <Box sx={{ display: 'flex', gap: 1.5, py: 1 }}>
-      <Avatar aria-hidden sx={{ width: 32, height: 32, fontSize: 16 }}>
-        {Array.from(author.displayName)[0] ?? '?'}
-      </Avatar>
+      <UserAvatar displayName={author.displayName} iconUrl={author.iconUrl} size={32} />
       <Box sx={{ minWidth: 0, flexGrow: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
           <AuthorName displayName={author.displayName} username={author.username} onOpen={onOpenAuthor} />

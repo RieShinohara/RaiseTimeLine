@@ -15,7 +15,7 @@ function post(id: number, body: string, authorId = 2): Post {
     body,
     createdAt: '2026-11-22T05:30:00Z',
     updatedAt: null,
-    author: { id: authorId, username: `user_${authorId}`, displayName: `ユーザー${authorId}` },
+    author: { id: authorId, username: `user_${authorId}`, displayName: `ユーザー${authorId}`, iconUrl: null },
     likeCount: 0,
     commentCount: 0,
     likedByMe: false,

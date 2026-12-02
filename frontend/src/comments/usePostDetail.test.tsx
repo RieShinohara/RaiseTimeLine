@@ -6,7 +6,7 @@ import { jsonResponse } from '../test-utils/render'
 import { usePostDetail } from './usePostDetail'
 
 // サンプルは、すべて架空
-const AUTHOR = { id: 2, username: 'post_user', displayName: '投稿者' }
+const AUTHOR = { id: 2, username: 'post_user', displayName: '投稿者', iconUrl: null }
 const POST: Post = {
   id: 10,
   body: '詳細画面の投稿',

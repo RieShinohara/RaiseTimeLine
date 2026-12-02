@@ -14,7 +14,7 @@ function post(id: number, body: string, extra: Partial<Post> = {}): Post {
     body,
     createdAt: '2026-11-16T05:30:00Z',
     updatedAt: null,
-    author: { id: 2, username: 'sample_user', displayName: 'サンプル' },
+    author: { id: 2, username: 'sample_user', displayName: 'サンプル', iconUrl: null },
     likeCount: 0,
     commentCount: 0,
     likedByMe: false,
@@ -177,7 +177,10 @@ test('投稿すると、札を付けて送り、モーダルが閉じて、一�
   saveSession({ accessToken: 'access-1', refreshToken: 'refresh-1', user: DEMO_USER })
   fetchMock.mockResolvedValueOnce(jsonResponse(200, page([post(1, '前からある投稿')])))
   fetchMock.mockResolvedValueOnce(
-    jsonResponse(201, post(2, '今、投稿した', { author: { id: 1, username: 'demo_user', displayName: 'デモ' } })),
+    jsonResponse(
+      201,
+      post(2, '今、投稿した', { author: { id: 1, username: 'demo_user', displayName: 'デモ', iconUrl: null } }),
+    ),
   )
   renderApp('/')
   expect(await screen.findByText('前からある投稿')).toBeInTheDocument()
@@ -234,7 +237,7 @@ test('キャンセルすると、入力を捨てて閉じる', async () => {
 
 // ここから：編集・削除（⑤-3a）。DEMO_USER（id 1）が書いた投稿と、他の人（id 2）の投稿
 function mine(id: number, body: string, extra: Partial<Post> = {}): Post {
-  return post(id, body, { author: { id: 1, username: 'demo_user', displayName: 'デモ' }, ...extra })
+  return post(id, body, { author: { id: 1, username: 'demo_user', displayName: 'デモ', iconUrl: null }, ...extra })
 }
 
 function loginAndLoad(posts: Post[]) {

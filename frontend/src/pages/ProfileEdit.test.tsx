@@ -14,6 +14,7 @@ function myProfile(extra: Partial<Profile> = {}): Profile {
     username: 'demo_user',
     displayName: 'デモ',
     bio: '最初の自己紹介',
+    iconUrl: null,
     followingCount: 0,
     followerCount: 0,
     followedByMe: false,
