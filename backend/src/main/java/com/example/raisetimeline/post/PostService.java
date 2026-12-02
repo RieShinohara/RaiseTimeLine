@@ -100,7 +100,7 @@ public class PostService {
 						.collect(Collectors.toMap(CommentCount::postId, CommentCount::commentCount));
 		List<PostResponse> posts = page.stream()
 				// いいね・コメントが 0 件の投稿は、まとめて数えた結果に出てこないので、0 にする
-				.map(post -> PostResponse.from(post, imageUrl(post), likeCounts.getOrDefault(post.getId(), 0L),
+				.map(post -> PostResponse.from(post, imageUrl(post), iconUrl(post), likeCounts.getOrDefault(post.getId(), 0L),
 						likedByMe.contains(post.getId()), commentCounts.getOrDefault(post.getId(), 0L)))
 				.toList();
 		return new PostPageResponse(posts, hasNext);
@@ -118,7 +118,7 @@ public class PostService {
 	private PostResponse toResponse(Post post, Long userId) {
 		long likeCount = postLikeMapper.countByPostId(post.getId());
 		boolean likedByMe = userId != null && postLikeMapper.exists(post.getId(), userId);
-		return PostResponse.from(post, imageUrl(post), likeCount, likedByMe,
+		return PostResponse.from(post, imageUrl(post), iconUrl(post), likeCount, likedByMe,
 				commentMapper.countByPostId(post.getId()));
 	}
 
@@ -150,7 +150,7 @@ public class PostService {
 		}
 		// できたばかりなので、いいね・コメントは 0 件
 		Post created = postMapper.findById(post.getId());
-		return PostResponse.from(created, imageUrl(created), 0, false, 0);
+		return PostResponse.from(created, imageUrl(created), iconUrl(created), 0, false, 0);
 	}
 
 	// 保存した画像の、置き場所の名前を返す。名前は、推測できないもの（IMG-1）
@@ -182,6 +182,11 @@ public class PostService {
 	// 画像のない投稿は、null
 	private String imageUrl(Post post) {
 		return post.getImageKey() == null ? null : imageStorage.publicUrl(post.getImageKey());
+	}
+
+	// 投稿者のアイコン画像の URL。未設定は null
+	private String iconUrl(Post post) {
+		return ImageStorage.urlOrNull(imageStorage, post.getIconKey());
 	}
 
 	public PostResponse update(Long userId, Long id, String body) {

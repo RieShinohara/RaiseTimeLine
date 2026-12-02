@@ -6,7 +6,7 @@
 
 	<!-- 投稿者の名前つきで読むときの、共通の列（1 回だけ書いて、使い回す） -->
 	<sql id="postColumns">
-		p.id, p.user_id, p.body, p.created_at, p.updated_at, p.image_key, u.username, u.display_name
+		p.id, p.user_id, p.body, p.created_at, p.updated_at, p.image_key, u.username, u.display_name, u.icon_key
 	</sql>
 
 	<insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">

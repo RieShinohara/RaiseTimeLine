@@ -14,6 +14,7 @@ import com.example.raisetimeline.comment.CommentDtos.CommentListResponse;
 import com.example.raisetimeline.comment.CommentDtos.CommentRequest;
 import com.example.raisetimeline.comment.CommentDtos.CommentResponse;
 import com.example.raisetimeline.comment.CommentDtos.ReplyResponse;
+import com.example.raisetimeline.image.ImageStorage;
 import com.example.raisetimeline.post.Post;
 import com.example.raisetimeline.post.PostMapper;
 
@@ -23,10 +24,17 @@ public class CommentService {
 
 	private final CommentMapper commentMapper;
 	private final PostMapper postMapper;
+	private final ImageStorage imageStorage;
 
-	public CommentService(CommentMapper commentMapper, PostMapper postMapper) {
+	public CommentService(CommentMapper commentMapper, PostMapper postMapper, ImageStorage imageStorage) {
 		this.commentMapper = commentMapper;
 		this.postMapper = postMapper;
+		this.imageStorage = imageStorage;
+	}
+
+	// コメントした人のアイコン画像の URL。未設定は null
+	private String iconUrl(Comment c) {
+		return ImageStorage.urlOrNull(imageStorage, c.getIconKey());
 	}
 
 	// コメントを古い順に、返信は各コメントの下に古い順に（CMT-5）。SQL は 1 回で読み、入れ子は、ここで組み立てる
@@ -43,11 +51,11 @@ public class CommentService {
 		}
 		for (Comment c : rows) {
 			if (c.getParentCommentId() != null) {
-				repliesByParent.get(c.getParentCommentId()).add(ReplyResponse.from(c));
+				repliesByParent.get(c.getParentCommentId()).add(ReplyResponse.from(c, iconUrl(c)));
 			}
 		}
 		List<CommentResponse> comments = topLevel.stream()
-				.map(c -> CommentResponse.from(c, repliesByParent.get(c.getId())))
+				.map(c -> CommentResponse.from(c, iconUrl(c), repliesByParent.get(c.getId())))
 				.toList();
 		// 数は、返信を含む合計（CMT-1b）
 		return new CommentListResponse(comments, rows.size());
@@ -75,7 +83,8 @@ public class CommentService {
 			// 確認のあとに、投稿や返信先が消された（外部キーが止めた）
 			throw new ApiException(HttpStatus.NOT_FOUND, "投稿が見つかりません");
 		}
-		return CommentResponse.from(commentMapper.findById(comment.getId()), List.of());
+		Comment created = commentMapper.findById(comment.getId());
+		return CommentResponse.from(created, iconUrl(created), List.of());
 	}
 
 	// 削除できるのは、書いた人と、その投稿をした人（CMT-3）。返信も一緒に消える（CMT-1c）

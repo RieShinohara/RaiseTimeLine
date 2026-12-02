@@ -12,9 +12,18 @@ public class Post {
 	private Instant updatedAt;
 	// 画像の置き場所の名前（S3 のキー）。画像がなければ null
 	private String imageKey;
-	// 以下の 2 つは、users 表から。読むときだけ入る
+	// 以下の 3 つは、users 表から。読むときだけ入る（iconKey：投稿者のアイコン画像の名前。未設定なら null）
 	private String username;
 	private String displayName;
+	private String iconKey;
+
+	public String getIconKey() {
+		return iconKey;
+	}
+
+	public void setIconKey(String iconKey) {
+		this.iconKey = iconKey;
+	}
 
 	public Long getId() {
 		return id;

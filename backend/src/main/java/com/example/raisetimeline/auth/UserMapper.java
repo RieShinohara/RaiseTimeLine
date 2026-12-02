@@ -19,8 +19,11 @@ public interface UserMapper {
 
 	int updateProfile(@Param("id") Long id, @Param("displayName") String displayName, @Param("bio") String bio);
 
+	// アイコン画像の置き場所の名前を入れる（null なら外す）
+	int updateIconKey(@Param("id") Long id, @Param("iconKey") String iconKey);
+
 	// 検索結果の 1 行分（ユーザーの、見せてよい項目だけ。メールは入れない）
-	record UserSearchRow(Long id, String username, String displayName, String bio) {
+	record UserSearchRow(Long id, String username, String displayName, String bio, String iconKey) {
 	}
 
 	// ユーザー検索。pattern は LIKE の形（呼ぶ側が、%入力% にして、\ % _ をエスケープ済み）。ユーザー名の順に、limit 件まで

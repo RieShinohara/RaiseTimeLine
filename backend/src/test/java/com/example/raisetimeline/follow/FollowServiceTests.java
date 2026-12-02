@@ -26,7 +26,8 @@ class FollowServiceTests {
 		// 確かめるときは「いる」。入れようとしたときに、外部キーが「もう、いない」と止める
 		when(userMapper.findByUsername("someone")).thenReturn(target);
 		when(followMapper.insert(1L, 5L)).thenThrow(new DataIntegrityViolationException("follows の外部キー違反"));
-		FollowService service = new FollowService(userMapper, followMapper);
+		FollowService service = new FollowService(userMapper, followMapper,
+				mock(com.example.raisetimeline.image.ImageStorage.class));
 
 		ApiException e = catchThrowableOfType(ApiException.class, () -> service.follow(1L, "someone"));
 

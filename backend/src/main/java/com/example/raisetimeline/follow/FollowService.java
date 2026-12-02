@@ -15,6 +15,7 @@ import com.example.raisetimeline.follow.FollowDtos.FollowResponse;
 import com.example.raisetimeline.follow.FollowDtos.FollowUserPageResponse;
 import com.example.raisetimeline.follow.FollowDtos.FollowUserResponse;
 import com.example.raisetimeline.follow.FollowMapper.FollowUserRow;
+import com.example.raisetimeline.image.ImageStorage;
 
 // フォロー・解除。自分自身は、フォローできない。何回押しても、結果は同じ
 @Service
@@ -25,10 +26,12 @@ public class FollowService {
 
 	private final UserMapper userMapper;
 	private final FollowMapper followMapper;
+	private final ImageStorage imageStorage;
 
-	public FollowService(UserMapper userMapper, FollowMapper followMapper) {
+	public FollowService(UserMapper userMapper, FollowMapper followMapper, ImageStorage imageStorage) {
 		this.userMapper = userMapper;
 		this.followMapper = followMapper;
+		this.imageStorage = imageStorage;
 	}
 
 	public FollowResponse follow(Long followerId, String username) {
@@ -82,7 +85,7 @@ public class FollowService {
 				: new HashSet<>(followMapper.findFolloweeIds(viewerId, ids));
 		List<FollowUserResponse> users = page.stream()
 				.map(row -> new FollowUserResponse(row.id(), row.username(), row.displayName(), row.bio(),
-						followedByMe.contains(row.id())))
+						ImageStorage.urlOrNull(imageStorage, row.iconKey()), followedByMe.contains(row.id())))
 				.toList();
 		return new FollowUserPageResponse(users, hasNext);
 	}

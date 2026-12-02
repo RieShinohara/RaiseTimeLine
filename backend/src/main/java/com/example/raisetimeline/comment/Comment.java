@@ -11,9 +11,18 @@ public class Comment {
 	private Long parentCommentId;
 	private String body;
 	private Instant createdAt;
-	// 以下の 2 つは、users 表から。読むときだけ入る
+	// 以下の 3 つは、users 表から。読むときだけ入る（iconKey：コメントした人のアイコン画像の名前。未設定なら null）
 	private String username;
 	private String displayName;
+	private String iconKey;
+
+	public String getIconKey() {
+		return iconKey;
+	}
+
+	public void setIconKey(String iconKey) {
+		this.iconKey = iconKey;
+	}
 
 	public Long getId() {
 		return id;
