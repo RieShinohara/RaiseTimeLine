@@ -27,8 +27,8 @@ public final class PostDtos {
 
 	}
 
-	// 投稿者。メールアドレスは、他の人に見せない（入れない）
-	public record AuthorResponse(Long id, String username, String displayName) {
+	// 投稿者。メールアドレスは、他の人に見せない（入れない）。iconUrl：アイコン画像の URL（未設定なら null）
+	public record AuthorResponse(Long id, String username, String displayName, String iconUrl) {
 	}
 
 	// updatedAt が空でなければ、「編集済み」（POST-1）。
@@ -37,9 +37,10 @@ public final class PostDtos {
 	public record PostResponse(Long id, String body, Instant createdAt, Instant updatedAt, AuthorResponse author,
 			long likeCount, boolean likedByMe, long commentCount, String imageUrl) {
 
-		static PostResponse from(Post post, String imageUrl, long likeCount, boolean likedByMe, long commentCount) {
+		static PostResponse from(Post post, String imageUrl, String authorIconUrl, long likeCount, boolean likedByMe,
+				long commentCount) {
 			return new PostResponse(post.getId(), post.getBody(), post.getCreatedAt(), post.getUpdatedAt(),
-					new AuthorResponse(post.getUserId(), post.getUsername(), post.getDisplayName()),
+					new AuthorResponse(post.getUserId(), post.getUsername(), post.getDisplayName(), authorIconUrl),
 					likeCount, likedByMe, commentCount, imageUrl);
 		}
 

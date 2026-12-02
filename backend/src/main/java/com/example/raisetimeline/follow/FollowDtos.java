@@ -14,7 +14,7 @@ public final class FollowDtos {
 	// 一覧の 1 人分。メールアドレスは、入れない。followedByMe：ログイン中の自分が、この人をフォローしているか
 	// （ログインなしは false。自分自身の行も false）
 	public record FollowUserResponse(Long id, String username, String displayName, String bio,
-			boolean followedByMe) {
+			String iconUrl, boolean followedByMe) {
 	}
 
 	// 一覧。hasNext：size 件より先に、まだいるか

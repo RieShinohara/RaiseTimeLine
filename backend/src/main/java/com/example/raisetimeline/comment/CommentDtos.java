@@ -31,9 +31,9 @@ public final class CommentDtos {
 	// 返信（1 段だけなので、replies は持たない）
 	public record ReplyResponse(Long id, String body, Instant createdAt, AuthorResponse author) {
 
-		static ReplyResponse from(Comment c) {
+		static ReplyResponse from(Comment c, String authorIconUrl) {
 			return new ReplyResponse(c.getId(), c.getBody(), c.getCreatedAt(),
-					new AuthorResponse(c.getUserId(), c.getUsername(), c.getDisplayName()));
+					new AuthorResponse(c.getUserId(), c.getUsername(), c.getDisplayName(), authorIconUrl));
 		}
 
 	}
@@ -42,9 +42,9 @@ public final class CommentDtos {
 	public record CommentResponse(Long id, String body, Instant createdAt, AuthorResponse author,
 			List<ReplyResponse> replies) {
 
-		static CommentResponse from(Comment c, List<ReplyResponse> replies) {
+		static CommentResponse from(Comment c, String authorIconUrl, List<ReplyResponse> replies) {
 			return new CommentResponse(c.getId(), c.getBody(), c.getCreatedAt(),
-					new AuthorResponse(c.getUserId(), c.getUsername(), c.getDisplayName()), replies);
+					new AuthorResponse(c.getUserId(), c.getUsername(), c.getDisplayName(), authorIconUrl), replies);
 		}
 
 	}

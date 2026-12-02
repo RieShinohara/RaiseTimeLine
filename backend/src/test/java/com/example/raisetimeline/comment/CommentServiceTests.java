@@ -27,7 +27,8 @@ class CommentServiceTests {
 		when(postMapper.findById(1L)).thenReturn(new Post());
 		doThrow(new DataIntegrityViolationException("comments の外部キー違反")).when(commentMapper)
 				.insert(any(Comment.class));
-		CommentService service = new CommentService(commentMapper, postMapper);
+		CommentService service = new CommentService(commentMapper, postMapper,
+				mock(com.example.raisetimeline.image.ImageStorage.class));
 
 		ApiException e = catchThrowableOfType(ApiException.class,
 				() -> service.create(2L, 1L, new CommentRequest("こんにちは", null)));

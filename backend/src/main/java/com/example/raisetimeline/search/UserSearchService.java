@@ -13,6 +13,7 @@ import com.example.raisetimeline.auth.UserMapper.UserSearchRow;
 import com.example.raisetimeline.follow.FollowDtos.FollowUserPageResponse;
 import com.example.raisetimeline.follow.FollowDtos.FollowUserResponse;
 import com.example.raisetimeline.follow.FollowMapper;
+import com.example.raisetimeline.image.ImageStorage;
 
 // ユーザー検索（UC-12）。ユーザー名か表示名に、入力した文字を含む人（部分一致・大文字小文字を区別しない）
 @Service
@@ -25,10 +26,12 @@ public class UserSearchService {
 
 	private final UserMapper userMapper;
 	private final FollowMapper followMapper;
+	private final ImageStorage imageStorage;
 
-	public UserSearchService(UserMapper userMapper, FollowMapper followMapper) {
+	public UserSearchService(UserMapper userMapper, FollowMapper followMapper, ImageStorage imageStorage) {
 		this.userMapper = userMapper;
 		this.followMapper = followMapper;
+		this.imageStorage = imageStorage;
 	}
 
 	// q：入力した文字。size：1〜50。viewerId：ログイン中の人（ログインなしは null）
@@ -54,7 +57,7 @@ public class UserSearchService {
 				: new HashSet<>(followMapper.findFolloweeIds(viewerId, ids));
 		List<FollowUserResponse> users = page.stream()
 				.map(row -> new FollowUserResponse(row.id(), row.username(), row.displayName(), row.bio(),
-						followedByMe.contains(row.id())))
+						ImageStorage.urlOrNull(imageStorage, row.iconKey()), followedByMe.contains(row.id())))
 				.toList();
 		return new FollowUserPageResponse(users, hasNext);
 	}

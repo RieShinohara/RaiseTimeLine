@@ -10,6 +10,8 @@ public class User {
 	private String username;
 	private String displayName;
 	private String bio;
+	// アイコン画像の置き場所の名前（S3 のキー）。未設定なら null
+	private String iconKey;
 	private String passwordHash;
 	private Instant createdAt;
 
@@ -51,6 +53,14 @@ public class User {
 
 	public void setBio(String bio) {
 		this.bio = bio;
+	}
+
+	public String getIconKey() {
+		return iconKey;
+	}
+
+	public void setIconKey(String iconKey) {
+		this.iconKey = iconKey;
 	}
 
 	public String getPasswordHash() {

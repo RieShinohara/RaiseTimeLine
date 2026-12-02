@@ -34,7 +34,7 @@
 	     同じ日時のときは、ユーザー id の大きい順（順番を、毎回同じにする）。
 	     取り出す列は、明示する（メール・パスワードのハッシュは、取り出さない） -->
 	<select id="findFollowers" resultType="com.example.raisetimeline.follow.FollowMapper$FollowUserRow">
-		SELECT u.id AS id, u.username AS username, u.display_name AS displayName, u.bio AS bio
+		SELECT u.id AS id, u.username AS username, u.display_name AS displayName, u.bio AS bio, u.icon_key AS iconKey
 		FROM follows f
 		JOIN users u ON u.id = f.follower_id
 		WHERE f.followee_id = #{userId}
@@ -44,7 +44,7 @@
 
 	<!-- フォロー中の一覧：userId の人が、フォローしている人（followee_id 側）を、新しい順に -->
 	<select id="findFollowing" resultType="com.example.raisetimeline.follow.FollowMapper$FollowUserRow">
-		SELECT u.id AS id, u.username AS username, u.display_name AS displayName, u.bio AS bio
+		SELECT u.id AS id, u.username AS username, u.display_name AS displayName, u.bio AS bio, u.icon_key AS iconKey
 		FROM follows f
 		JOIN users u ON u.id = f.followee_id
 		WHERE f.follower_id = #{userId}

@@ -27,9 +27,10 @@ public final class ProfileDtos {
 	}
 
 	// プロフィール。メールアドレスは、他の人に見せない（入れない）。
-	// followedByMe：ログイン中の自分が、この人をフォローしているか（ログインなしは、常に false）
-	public record ProfileResponse(Long id, String username, String displayName, String bio, long followingCount,
-			long followerCount, boolean followedByMe) {
+	// followedByMe：ログイン中の自分が、この人をフォローしているか（ログインなしは、常に false）。
+	// iconUrl：アイコン画像の URL（未設定なら null）
+	public record ProfileResponse(Long id, String username, String displayName, String bio, String iconUrl,
+			long followingCount, long followerCount, boolean followedByMe) {
 	}
 
 }

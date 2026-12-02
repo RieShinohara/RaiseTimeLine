@@ -23,7 +23,7 @@ public interface FollowMapper {
 	boolean exists(@Param("followerId") Long followerId, @Param("followeeId") Long followeeId);
 
 	// 一覧の 1 行分（ユーザーの、見せてよい項目だけ。メールは入れない）
-	record FollowUserRow(Long id, String username, String displayName, String bio) {
+	record FollowUserRow(Long id, String username, String displayName, String bio, String iconKey) {
 	}
 
 	// フォロワーの一覧（userId の人を、フォローしている人）。フォローした日時の新しい順。limit 件まで

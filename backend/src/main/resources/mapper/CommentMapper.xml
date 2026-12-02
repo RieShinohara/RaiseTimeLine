@@ -5,7 +5,7 @@
 
 	<!-- コメントした人の名前つきで読むときの、共通の列（1 回だけ書いて、使い回す） -->
 	<sql id="commentColumns">
-		c.id, c.post_id, c.user_id, c.parent_comment_id, c.body, c.created_at, u.username, u.display_name
+		c.id, c.post_id, c.user_id, c.parent_comment_id, c.body, c.created_at, u.username, u.display_name, u.icon_key
 	</sql>
 
 	<insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">

@@ -12,4 +12,9 @@ public interface ImageStorage {
 	// ブラウザが画像を表示するときの URL（バケットは、読むことだけ公開。IMG-1）
 	String publicUrl(String key);
 
+	// key が null（画像なし・アイコン未設定）なら null。投稿の画像・アイコンの URL を作る所で、共通に使う
+	static String urlOrNull(ImageStorage storage, String key) {
+		return key == null ? null : storage.publicUrl(key);
+	}
+
 }
