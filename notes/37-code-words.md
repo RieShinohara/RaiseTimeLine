@@ -21,6 +21,10 @@
 | `catch` | キャッチ | 自分の `try` の中で起きた失敗を、受け止める。うまくいけば、飛ばされる | [auth.ts:29](../frontend/src/api/auth.ts#L29)、[LoginPage.tsx:38](../frontend/src/pages/LoginPage.tsx#L38) | `try`、`throw` | 2026-11-29 |
 | `finally` | ファイナリー | 成功でも失敗でも、最後に必ず実行する | [LoginPage.tsx:40](../frontend/src/pages/LoginPage.tsx#L40) | `try`、`catch` | 2026-11-29 |
 | `true`・`false` | トゥルー・フォルス | はい（本当）・いいえ（うそ）。何への答えかは、名前を見る。`false` は「失敗」ではない | [LoginPage.tsx:20](../frontend/src/pages/LoginPage.tsx#L20)、[35](../frontend/src/pages/LoginPage.tsx#L35)、[41](../frontend/src/pages/LoginPage.tsx#L41) | `useState` | 2026-11-30 |
+| `名前?: 型` | — | `?` が `:` の前にあると「省略してよい（なくてもよい）」 | [UserAvatar.tsx:7](../frontend/src/components/UserAvatar.tsx#L7)（`size?: number`） | `interface` | 2026-12-04 |
+| `??` | — | 左が `null`（か `undefined`）なら、右を使う | [UserAvatar.tsx:16](../frontend/src/components/UserAvatar.tsx#L16)、[20](../frontend/src/components/UserAvatar.tsx#L20) | `null`、`?` | 2026-12-04 |
+| `条件 ? A : B` | 三項演算子（さんこうえんざんし） | 条件が本当なら A、違えば B。`?`＝「もし本当なら」、`:`＝「そうでなければ」 | [ProfileEditDialog.tsx:107](../frontend/src/components/ProfileEditDialog.tsx#L107) | `if`、`true`・`false` | 2026-12-04 |
+| `'?'` | — | 引用符の中の `?` は、ただの文字の「？」 | [UserAvatar.tsx:20](../frontend/src/components/UserAvatar.tsx#L20) | 文字列 | 2026-12-04 |
 
 ## 2. 短い説明
 
@@ -160,6 +164,19 @@ LoginPage の catch（38 行目） ←──────────────
 
 - `submitting`（送信中？）に、答えが入る。`setSubmitting` は、その答えを書き換える係。
 - 失敗は、`false` ではなく、`throw`・`catch` のしくみで扱う。
+
+### `?` は、場所で意味が変わる
+
+| 場所 | 例 | 意味 |
+|---|---|---|
+| 型の宣言（`:` の前） | `size?: number` | 省略してよい |
+| 値の途中（`??`） | `iconUrl ?? undefined` | `null` ならこちら |
+| 値の途中（`? :`） | `removing ? '外すのをやめる' : '今のアイコンを外す'` | 本当なら A、違えば B |
+| 引用符の中 | `'?'` | ただの文字 |
+
+- 見分け方：**引用符の中なら文字、型の宣言なら「省略可」、値の途中なら `??` か `? :`**。
+- `removing` が `true`（「外す」を選んだ状態）のとき出るのは、`?` のすぐあとの「外すのをやめる」。ボタンの名前は「いまの状態」ではなく「押したらどうなるか」を表している。
+- [UserAvatar.tsx:20](../frontend/src/components/UserAvatar.tsx#L20) の `Array.from(displayName)[0] ?? '?'` は、「表示名の 1 文字目。空なら『？』」。
 
 ## 3. 次に足したい言葉（候補）
 `export`・`import`、`function`、`interface`、Java の `private`・`static`・`final`・`public`。
