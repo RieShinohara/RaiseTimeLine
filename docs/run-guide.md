@@ -79,6 +79,16 @@ PowerShell の左の表示（`PS C:\...\RaiseTimeLine\frontend>`）の**末尾�
 | `docker compose up -d` | up（立ち上げる）、`-d` は **d**etached（切り離して裏で動かす） | DB を起動する。`-d` を付けないと、ログが流れ続けて、次のコマンドが打てない |
 | `docker compose down` | down（降ろす） | 止めて、片付ける |
 
+### API の仕様書（Swagger の画面）を見たいとき（任意）
+既定では、**閉じています**（開くと、API の一覧が見えるため。本番では、開けません）。手元で見るときだけ、次のようにします。
+
+1. リポジトリ直下の `.env` に、`SWAGGER_ENABLED=true` と 1 行足す（`.env` はコミットされません）
+2. バックエンドを起動し直す（`.\gradlew.bat bootRun`）
+3. ブラウザで `http://localhost:8080/swagger-ui.html` を開く
+4. ログインが要る API を試すときは、先に `POST /api/auth/login` を試して、返ってきた `accessToken` を、画面右上の **Authorize** に入れる
+
+見終わったら、`.env` の行を `false` に戻すか、消します。
+
 ## 4. 止める
 
 | 順番 | 部品 | 止め方 |
@@ -108,6 +118,7 @@ PowerShell の左の表示（`PS C:\...\RaiseTimeLine\frontend>`）の**末尾�
 | やりたいこと | コマンド | どこで |
 |---|---|---|
 | バックエンドのテスト＋静的チェック | `.\gradlew.bat check`（Docker Desktop が必要） | `backend/` |
+| API 仕様書（`docs/api/openapi.json`）を作り直す（Controller や DTO を変えて、「仕様書がずれています」でテストが失敗したとき） | `.\gradlew.bat test --tests "*OpenApiSnapshotTests" -Dopenapi.update=true`（そのあと、差分を読んで、意図どおりか確かめてから、コミット） | `backend/` |
 | 画面のテスト／静的チェック／整形の確認／ビルド | `npm.cmd test` ／ `npm.cmd run lint` ／ `npm.cmd run format:check` ／ `npm.cmd run build` | `frontend/` |
 
 ## 関連

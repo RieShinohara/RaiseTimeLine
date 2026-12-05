@@ -29,6 +29,8 @@ dependencies {
 	// DB の操作は MyBatis（JPA は使わない）。版は、Spring Boot 4.1.1 で動くことを確かめて決めた
 	implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:4.1.0'
 	implementation 'org.springframework.boot:spring-boot-starter-security'
+	// API 仕様書の自動生成（OpenAPI）と Swagger UI。Spring Boot 4 は 3.x の系統。開くのは開発中だけ（SWAGGER_ENABLED）
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 	// JWT（アクセストークン）の発行と検証
 	implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
 	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
@@ -56,6 +58,8 @@ tasks.named('test') {
 	environment 'S3_BUCKET_NAME', 'test-only-bucket'
 	environment 'AWS_ACCESS_KEY_ID', 'test-only'
 	environment 'AWS_SECRET_ACCESS_KEY', 'test-only'
+	// API 仕様書（docs/api/openapi.json）を作り直すときの目印。-Dopenapi.update=true をテストに渡す（OpenApiSnapshotTests）
+	systemProperty 'openapi.update', System.getProperty('openapi.update', 'false')
 	finalizedBy 'jacocoTestReport'
 }
 

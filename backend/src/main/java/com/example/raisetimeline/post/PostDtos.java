@@ -3,6 +3,9 @@ package com.example.raisetimeline.post;
 import java.time.Instant;
 import java.util.List;
 
+import org.springframework.web.multipart.MultipartFile;
+
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -25,6 +28,16 @@ public final class PostDtos {
 			body = body == null ? null : body.replace("\r\n", "\n").strip();
 		}
 
+	}
+
+	// 画像つき投稿の送り方（multipart/form-data）。仕様書（Swagger）に、body と image の両方を載せるための、説明だけの形。
+	// 実際の受け取りは PostController.createWithImage（body と image を、別々の引数で受ける）。
+	// これがないと、仕様書に body しか出ない（image が抜ける）
+	public record PostImageForm(
+			@Schema(description = "本文（280 文字まで）", requiredMode = Schema.RequiredMode.REQUIRED, maxLength = 280)
+			String body,
+			@Schema(description = "画像（省略できる。5MB まで。JPEG・PNG・GIF・WebP）", type = "string", format = "binary")
+			MultipartFile image) {
 	}
 
 	// 投稿者。メールアドレスは、他の人に見せない（入れない）。iconUrl：アイコン画像の URL（未設定なら null）

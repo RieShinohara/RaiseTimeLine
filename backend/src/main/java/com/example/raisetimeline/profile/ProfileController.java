@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.raisetimeline.post.PostDtos.PostPageResponse;
@@ -24,6 +26,7 @@ import jakarta.validation.Valid;
 // @AuthenticationPrincipal Long userId は、アクセストークンの持ち主の ID。ログインしていなければ null
 @RestController
 @RequestMapping("/api/users/{username}")
+@Tag(name = "プロフィール", description = "プロフィールの表示・編集、アイコン画像の設定・削除、ユーザーの投稿一覧")
 public class ProfileController {
 
 	private final ProfileService profileService;

@@ -7,11 +7,14 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.example.raisetimeline.follow.FollowDtos.FollowResponse;
 
 // フォロー。ログインが必要（SecurityConfig の「それ以外はログイン必須」）
 @RestController
 @RequestMapping("/api/users/{username}/follow")
+@Tag(name = "フォロー", description = "ユーザーをフォローする・解除する")
 public class FollowController {
 
 	private final FollowService followService;

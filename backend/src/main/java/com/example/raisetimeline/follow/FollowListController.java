@@ -7,12 +7,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.example.raisetimeline.follow.FollowDtos.FollowUserPageResponse;
 
 // フォロワー・フォロー中の一覧。ログインなしで見られる（SecurityConfig で許可。PF-5）
 // @AuthenticationPrincipal Long userId は、アクセストークンの持ち主の ID。ログインしていなければ null
 @RestController
 @RequestMapping("/api/users/{username}")
+@Tag(name = "フォロー一覧", description = "フォロワーと、フォロー中のユーザーの一覧")
 public class FollowListController {
 
 	private final FollowService followService;
