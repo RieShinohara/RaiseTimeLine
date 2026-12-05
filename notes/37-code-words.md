@@ -35,6 +35,9 @@
 | `e`（`catch` の） | イー | 受け止めた失敗（exception）に付けた**名前**。自由に決めてよい（慣習で `e`）。`throw e` ＝ その失敗を、もう一度、外へ投げる。TypeScript は、使わないなら `catch {` と省略できる | [PostService.java:146-149](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L146-L149)、[http.ts:29](../frontend/src/api/http.ts#L29) | `catch`、`throw` | 2026-12-05 |
 | `Quietly`（`deleteImageQuietly`） | クワイエットリー | 失敗が起きても、サーバーの中の**ログに記録するだけ**にして、画面にはエラーを返さない（`throw` しない）。エラーを返しても、利用者には、どうすることもできないから（2026-12-05 自分の言葉） | [PostService.java:170-180](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L170-L180) | `catch`、`throw`、`LOG` | 2026-12-05 |
 | `mock` | モック | **偽物（代役）**。本物の S3 や DB の代わりに置いて、「呼ばれたか」を調べられる。テストで、失敗をわざと作るときにも使う | [PostServiceImageTests.java:22-23](../backend/src/test/java/com/example/raisetimeline/post/PostServiceImageTests.java#L22-L23) | `verify`、`doThrow` | 2026-12-05 |
+| 引数 | ひきすう | メソッドが**受け取る物**（定義では「型 名前」の欄、呼ぶときは「渡す物」）。（ ）の中が、すべて引数ではない（`catch (...)`・`if (...)` は別）。動作の名前に続く（ ）が引数 | [PostService.java:136](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L136)（定義）、[144](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L144)（呼び出し） | メソッド、`型 名前` | 2026-12-05 |
+| `status()`（テストの） | ステータス | 返ってきた**ステータスコード**。テストでは、番号ではなく、`isOk()`（200）などの**英語の名前**で書く | [PostImageApiTests.java:221](../backend/src/test/java/com/example/raisetimeline/post/PostImageApiTests.java#L221) | `isNoContent()`、`andExpect` | 2026-12-05 |
+| `verify` | ベリファイ | mock が**呼ばれたか**を、確かめる（mock は、呼ばれたことをメモしている）。呼ばれていなければ、`WantedButNotInvoked` で赤くなる | [PostServiceImageTests.java:35](../backend/src/test/java/com/example/raisetimeline/post/PostServiceImageTests.java#L35) | `mock`、`doThrow` | 2026-12-05 |
 | `key`（S3 の） | キー | S3 の中の、ファイルの名前（`posts/〇〇.png`）。DB には、この名前だけを入れる（`image_key`）。画像そのものは入れない | [PostService.java:158](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L158)、[PostMapper.xml:13](../backend/src/main/resources/mapper/PostMapper.xml#L13) | `UUID`、`publicUrl` | 2026-12-05 |
 
 ## 2. 短い説明
@@ -188,6 +191,32 @@ LoginPage の catch（38 行目） ←──────────────
 - 見分け方：**引用符の中なら文字、型の宣言なら「省略可」、値の途中なら `??` か `? :`**。
 - `removing` が `true`（「外す」を選んだ状態）のとき出るのは、`?` のすぐあとの「外すのをやめる」。ボタンの名前は「いまの状態」ではなく「押したらどうなるか」を表している。
 - [UserAvatar.tsx:20](../frontend/src/components/UserAvatar.tsx#L20) の `Array.from(displayName)[0] ?? '?'` は、「表示名の 1 文字目。空なら『？』」。
+
+### 引数：ばらばらに 3 つ、箱に入れて 1 つ
+
+| 場所 | 書き方 | 引数の数 |
+|---|---|---|
+| [PostService.java:136](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L136) | `create(Long userId, String body, MultipartFile image)` | 3 つ（ばらばらに渡す） |
+| [PostService.java:144](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L144) | `postMapper.insert(post)` | 1 つ（`post` の箱に、`userId`・`body`・`imageKey` を入れて渡す） |
+
+- 渡す物が増えても、箱に入れれば、引数は 1 つのまま。
+- `delete` は 3 種類ある。**ドットの前の名前**で、どこの物かが分かる：`postMapper.deleteById`（DB の投稿）／`deleteImageQuietly`（S3 の画像を静かに）／`imageStorage.delete`（S3 の画像そのもの）。
+
+### ステータスコード：コードでは、番号ではなく名前で書く
+
+| 番号 | 意味 | 書き方 | 出てきた場所 |
+|---|---|---|---|
+| 200 | 成功（中身あり） | `isOk()` | [PostImageApiTests.java:114](../backend/src/test/java/com/example/raisetimeline/post/PostImageApiTests.java#L114) |
+| 201 | 成功（新しく作った） | `isCreated()` | [128](../backend/src/test/java/com/example/raisetimeline/post/PostImageApiTests.java#L128) |
+| 204 | 成功（**返事に中身がない**） | `isNoContent()` | [221](../backend/src/test/java/com/example/raisetimeline/post/PostImageApiTests.java#L221) |
+| 403 | 許されていない | `isForbidden()` | [230](../backend/src/test/java/com/example/raisetimeline/post/PostImageApiTests.java#L230) |
+| 404 | 見つからない | `isNotFound()` | [222](../backend/src/test/java/com/example/raisetimeline/post/PostImageApiTests.java#L222) |
+| 503 | サーバーが今は使えない | `HttpStatus.SERVICE_UNAVAILABLE` | [PostService.java:164](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L164) |
+
+- 100 の位で、大まかな意味が分かる：**200 番台＝成功／400 番台＝利用者の側に原因／500 番台＝サーバーの側に原因**。
+- 名前は、意味を英語にした物。番号を暗記しなくても、**名前を日本語に訳せば読める**（`NoContent`＝中身なし）。
+- 例外（`e`）と、ステータスコードは、別の物：例外は Java の内側の失敗の知らせで、番号は、サーバーが画面に返す返事。`ApiException` が、例外を番号に変える。
+- `Quietly` の中で `throw e;` を足すと、失敗が外へ飛び出して、テスト（216-223 行）が赤くなる。S3 の削除の失敗は、利用者のせいではない（500 番台）ので、静かにして、ログに残す。
 
 ## 3. 次に足したい言葉（候補）
 `export`・`import`、`function`、`interface`、Java の `private`・`static`・`final`・`public`。
