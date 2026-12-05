@@ -25,6 +25,17 @@
 | `??` | — | 左が `null`（か `undefined`）なら、右を使う | [UserAvatar.tsx:16](../frontend/src/components/UserAvatar.tsx#L16)、[20](../frontend/src/components/UserAvatar.tsx#L20) | `null`、`?` | 2026-12-04 |
 | `条件 ? A : B` | 三項演算子（さんこうえんざんし） | 条件が本当なら A、違えば B。`?`＝「もし本当なら」、`:`＝「そうでなければ」 | [ProfileEditDialog.tsx:107](../frontend/src/components/ProfileEditDialog.tsx#L107) | `if`、`true`・`false` | 2026-12-04 |
 | `'?'` | — | 引用符の中の `?` は、ただの文字の「？」 | [UserAvatar.tsx:20](../frontend/src/components/UserAvatar.tsx#L20) | 文字列 | 2026-12-04 |
+| `FormData` | フォームデータ | 文字と**ファイル**を、一緒に送るための入れ物。送ると `multipart/form-data` という形になる。`Content-Type` は、ブラウザが決める | [posts.ts:116-120](../frontend/src/api/posts.ts#L116-L120) | `JSON`、`MultipartFile` | 2026-12-05 |
+| `MultipartFile` | マルチパートファイル | サーバー（Java）側で、`FormData` で届いたファイルを受け取る型 | [PostController.java:84](../backend/src/main/java/com/example/raisetimeline/post/PostController.java#L84) | `FormData`、`@RequestPart` | 2026-12-05 |
+| `UUID` | ユーユーアイディー | 世界で、ほぼ重ならない、推測できない長い名前。画像の置き場所の名前に使う | [PostService.java:158](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L158) | `key` | 2026-12-05 |
+| `型 名前`（Java） | — | 箱を作るとき、「何の箱か（型）」と「その名前」を並べて書く。**大文字で始まるのが型、小文字で始まるのが名前**。名前は、型を小文字にしたものが多い（`Post post`）。引数も同じ（`String body`） | [PostService.java:136](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L136)、[138](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L138) | クラス、`new` | 2026-12-05 |
+| `new` | ニュー | 設計図（クラス）から、箱を新しく 1 つ作る。`new Post()` ＝ 投稿用の箱を作る | [PostService.java:139](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L139) | クラス、`型 名前` | 2026-12-05 |
+| `== null` | イコールイコール・ヌル | 「何もない」と等しいか。`==` は「等しいか」の質問（`=` は「入れる」） | [PostService.java:138](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L138) | `条件 ? A : B`、`null` | 2026-12-05 |
+| `RuntimeException` | ランタイム・エクセプション | **実行している最中**（Runtime）に起きた、想定外の失敗（Exception）。時間がかかる、という意味ではない。DB や S3 の失敗など | [PostService.java:146](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L146) | `catch`、`e` | 2026-12-05 |
+| `e`（`catch` の） | イー | 受け止めた失敗（exception）に付けた**名前**。自由に決めてよい（慣習で `e`）。`throw e` ＝ その失敗を、もう一度、外へ投げる。TypeScript は、使わないなら `catch {` と省略できる | [PostService.java:146-149](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L146-L149)、[http.ts:29](../frontend/src/api/http.ts#L29) | `catch`、`throw` | 2026-12-05 |
+| `Quietly`（`deleteImageQuietly`） | クワイエットリー | 失敗が起きても、サーバーの中の**ログに記録するだけ**にして、画面にはエラーを返さない（`throw` しない）。エラーを返しても、利用者には、どうすることもできないから（2026-12-05 自分の言葉） | [PostService.java:170-180](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L170-L180) | `catch`、`throw`、`LOG` | 2026-12-05 |
+| `mock` | モック | **偽物（代役）**。本物の S3 や DB の代わりに置いて、「呼ばれたか」を調べられる。テストで、失敗をわざと作るときにも使う | [PostServiceImageTests.java:22-23](../backend/src/test/java/com/example/raisetimeline/post/PostServiceImageTests.java#L22-L23) | `verify`、`doThrow` | 2026-12-05 |
+| `key`（S3 の） | キー | S3 の中の、ファイルの名前（`posts/〇〇.png`）。DB には、この名前だけを入れる（`image_key`）。画像そのものは入れない | [PostService.java:158](../backend/src/main/java/com/example/raisetimeline/post/PostService.java#L158)、[PostMapper.xml:13](../backend/src/main/resources/mapper/PostMapper.xml#L13) | `UUID`、`publicUrl` | 2026-12-05 |
 
 ## 2. 短い説明
 
