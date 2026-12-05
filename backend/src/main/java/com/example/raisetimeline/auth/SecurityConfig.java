@@ -49,6 +49,8 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.GET, "/api/users", "/api/users/{username}", "/api/users/{username}/posts",
 								"/api/users/{username}/followers", "/api/users/{username}/following").permitAll()
 						.requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+						// API 仕様書と Swagger の画面。SWAGGER_ENABLED が true のときだけ、中身がある（既定は閉じていて、404 になる）
+						.requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
 						// Spring がエラーを返すときの内部の転送先。ここを閉じると、400 や 404 が 401 に化ける
 						.requestMatchers("/error").permitAll()
 						.anyRequest().authenticated())

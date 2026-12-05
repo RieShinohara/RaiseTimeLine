@@ -30,6 +30,7 @@
 | サーバー側の静的チェック | Checkstyle・SpotBugs・JaCoCo | |
 | テスト | JUnit ＋ Testcontainers（サーバー側）、Vitest（画面側） | |
 | API 形式 | REST API | |
+| API 仕様書（自動生成） | **springdoc-openapi**（`springdoc-openapi-starter-webmvc-ui`）**3.2.1**。OpenAPI 3.1 ＋ Swagger UI | 2026-12-05 に導入（Issue #209。講義の指示：Swagger を使った自動生成の仕組み）。Spring Boot 4 は **3.x の系統**（2.x は Boot 3 用）。版は Maven Central の最新で、Spring Boot 4.1.1 で、仕様書の生成・画面・テストが動くことを確かめた。**画面と `/v3/api-docs` は、開発中だけ開ける**（`.env` に `SWAGGER_ENABLED=true`。既定は閉じる＝404。公開リポジトリ・本番で、API の一覧を見せないため。ユーザー決定）。仕様書は `docs/api/openapi.json` にも書き出して、コードとずれたら、テストが失敗する（CI で検出） |
 | CI | GitHub Actions（Ubuntu 24.04 に固定） | |
 | IaC | Terraform ＋ AWS | |
 | バージョン管理 | Git ＋ GitHub | |

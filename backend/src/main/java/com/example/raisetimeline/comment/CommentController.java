@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.example.raisetimeline.comment.CommentDtos.CommentListResponse;
 import com.example.raisetimeline.comment.CommentDtos.CommentRequest;
 import com.example.raisetimeline.comment.CommentDtos.CommentResponse;
@@ -17,6 +19,7 @@ import com.example.raisetimeline.comment.CommentDtos.CommentResponse;
 import jakarta.validation.Valid;
 
 @RestController
+@Tag(name = "コメント", description = "コメントの一覧・投稿・編集・削除")
 public class CommentController {
 
 	private final CommentService commentService;

@@ -18,15 +18,21 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.raisetimeline.post.PostDtos.NewCountResponse;
+import com.example.raisetimeline.post.PostDtos.PostImageForm;
 import com.example.raisetimeline.post.PostDtos.PostPageResponse;
 import com.example.raisetimeline.post.PostDtos.PostRequest;
 import com.example.raisetimeline.post.PostDtos.PostResponse;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 // @AuthenticationPrincipal Long userId は、アクセストークンの持ち主の ID。ログインしていなければ null
 @RestController
 @RequestMapping("/api/posts")
+@Tag(name = "投稿", description = "投稿の一覧・詳細・作成・編集・削除（画像つきも）")
 public class PostController {
 
 	private final PostService postService;
@@ -72,6 +78,8 @@ public class PostController {
 	// 画像のない投稿（JSON で送る）
 	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseStatus(HttpStatus.CREATED)
+	// 同じ URL と方式は、仕様書では 1 つの項目にまとまる（見出しは、片方だけが残る）。だから、下の画像つきの方と、同じ見出しにする
+	@Operation(summary = "投稿する（画像なしは JSON、画像つきは multipart/form-data）")
 	public PostResponse create(@Valid @RequestBody PostRequest request, @AuthenticationPrincipal Long userId) {
 		return postService.create(userId, request.body(), null);
 	}
@@ -80,6 +88,9 @@ public class PostController {
 	// URL と方式は上と同じで、送り方（Content-Type）で、どちらが受けるかが決まる
 	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	@ResponseStatus(HttpStatus.CREATED)
+	// 仕様書には、PostImageForm（body と image）の形を載せる。受け取りの動作は変わらない
+	@Operation(summary = "投稿する（画像なしは JSON、画像つきは multipart/form-data）", requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+			content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE, schema = @Schema(implementation = PostImageForm.class))))
 	public PostResponse createWithImage(@Valid @ModelAttribute PostRequest request,
 			@RequestPart(name = "image", required = false) MultipartFile image, @AuthenticationPrincipal Long userId) {
 		return postService.create(userId, request.body(), image);

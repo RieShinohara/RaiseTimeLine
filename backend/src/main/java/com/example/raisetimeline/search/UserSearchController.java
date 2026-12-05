@@ -6,12 +6,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.example.raisetimeline.follow.FollowDtos.FollowUserPageResponse;
 
 // ユーザー検索。ログインなしで使える（SecurityConfig で許可。AUTH-6）
 // @AuthenticationPrincipal Long userId は、アクセストークンの持ち主の ID。ログインしていなければ null
 @RestController
 @RequestMapping("/api/users")
+@Tag(name = "ユーザー検索", description = "ユーザー名での検索")
 public class UserSearchController {
 
 	private final UserSearchService userSearchService;

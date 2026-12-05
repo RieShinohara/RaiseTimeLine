@@ -42,6 +42,13 @@ app:
   cors:
     # 画面の URL だけを許可する
     allowed-origin: http://localhost:5173
+springdoc:
+  # API 仕様書（/v3/api-docs）と Swagger の画面（/swagger-ui.html）。既定は閉じる。
+  # 手元で開くときだけ、.env に SWAGGER_ENABLED=true を書く。本番では、書かない（API の一覧は、攻撃の手がかりになる）
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
 management:
   endpoints:
     web:
