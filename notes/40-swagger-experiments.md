@@ -91,3 +91,83 @@
 4. 全角の `あ` は、1 文字？ 2 文字？ 「文字の数」と「大きさ」は、何が違う？
 5. `PostImageForm` は、なぜ、実際の受け取りに使わないのに、あるの？
 6. 仕様書の `maxLength: 280` は、誰が書いた？
+
+---
+
+# 追記（2026-12-06 午後）：投稿の道すじ（サーバー側）と写経
+
+仕様書（`POST /api/posts`）を地図にして、サーバーの中を、入口から DB まで歩いた（Issue #213）。
+
+## 9. 道すじ：Controller → Service → Mapper → DB
+```
+画面 → PostController → PostService → PostMapper（＋ PostMapper.xml）→ DB
+```
+| 場所 | 役目 | 見た行 |
+|---|---|---|
+| **Controller**（入口） | 届いた注文を受け取り、検査（`@Valid`）して、Service に渡す | `PostController.java` の 83（`create`）・84、94（`createWithImage`）・96 |
+| **Service**（中身の仕事） | 画像を S3 に保存 → `Post` に値を入れる → Mapper に渡す | `PostService.java` の 136〜153 |
+| **Mapper**（DB の窓口） | Java 側は名前と引数だけ。SQL の本体は XML | `PostMapper.java` の 12、`PostMapper.xml` の 12〜15 |
+
+- `create` は 2 か所にある（Controller の `create` と、Service の `create`）。**同じつづりでも別の物**。84・96 行目は、Service の `create` を**呼んでいる**行。
+- **同じ URL・同じ方式の入口が 2 つ**ある。どちらが受けるかは、送り方（`consumes` ＝ JSON か multipart）で決まる。画像なしは Service に `null` を渡す。
+- 画像つきの入口は、`body` と `image` を**別々の引数**で受けるので、仕様書の自動作成が `image` を拾えなかった（→ `PostImageForm`）。
+
+## 10. `userId` は、画面から来ない（札から取る）
+```java
+public PostResponse create(@Valid @RequestBody PostRequest request, @AuthenticationPrincipal Long userId)
+```
+| 値 | 誰が決める？ | 信じてよい？ |
+|---|---|---|
+| `body`（本文） | 画面（ユーザー） | 検査してから使う |
+| `userId`（誰か） | **サーバーが、札から取り出す** | 信じてよい（書き換えると署名が合わず 401） |
+
+- 画面から `userId` を送らせると、**自分のログインのまま、他人の番号に書き換えて**、なりすましで投稿できてしまう。
+- 流れ：画面が札を付けて送る → フィルターが札を鑑定 → 中の `userId` を「今の持ち主」として覚える → `@AuthenticationPrincipal` が受け取る。
+- 「**画面から来た値は疑う。誰かは、札から決める**」。
+
+## 11. `PostMapper.xml` の `insert`：Java の欄と SQL の穴をつなぐ
+```xml
+<insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    INSERT INTO posts (user_id, body, image_key)
+    VALUES (#{userId}, #{body}, #{imageKey, jdbcType=VARCHAR})
+</insert>
+```
+| Java の行 | SQL の穴 | 列 |
+|---|---|---|
+| `post.setUserId(userId)` | `#{userId}` | `user_id` |
+| `post.setBody(body)` | `#{body}` | `body` |
+| `post.setImageKey(imageKey)` | `#{imageKey, jdbcType=VARCHAR}` | `image_key` |
+
+- `PostMapper.java` の `insert` と、XML の `id="insert"`・`namespace` は、**名前の文字**でつながる（1 文字違うとつながらない）。
+- `#{}` は「穴」。値は穴に入れる（`${}` は SQL インジェクションの元なので使わない）。
+- `jdbcType=VARCHAR`：画像なし（`null`）を、DB に安全に渡すための指定。
+- `image_key` は「画像の名前」＝ **S3 の中の置き場所の名前（キー）**。画像そのものは S3 にある。
+
+### `id` は、DB が決める
+- `<insert id="insert">` の `id` ＝ **SQL の名前札**（Java の関数 `insert` と結ぶ）。投稿の `id` とは別の物。
+- 投稿の `id` は、`V2__create_posts.sql` の `id BIGSERIAL PRIMARY KEY`（**1 行足すたびに自動で増える番号**）。
+- `useGeneratedKeys="true" keyProperty="id"`：DB が決めた番号を、MyBatis が `post` の `id` 欄に**書き戻す**。だから `PostService` の 152 行目で `post.getId()` が使える（Swagger の `"id": 71` は、この道すじで決まった）。
+
+## 12. 名前の書き方：Java は `userId`、DB は `user_id`
+| 場所 | 書き方 | 例 |
+|---|---|---|
+| Java（変数・欄・関数） | キャメルケース（頭を大文字でつなぐ） | `userId`・`imageKey` |
+| DB（表・列） | スネークケース（小文字と `_`） | `user_id`・`image_key` |
+| Java のクラス名 | パスカルケース | `Post`・`PostService` |
+
+- INSERT は、`#{userId}` の名前で穴を探して、`user_id` 列に入れる（SQL の中で並べて書く）。
+- SELECT は、`application.yml` の `map-underscore-to-camel-case: true` が、`user_id` を `userId` に自動で読み替える。なければ `null` になる。
+- 見かけたら「どこの世界の名前か」：`user_id` なら DB、`userId` なら Java。
+
+## 13. 写経（初めて）
+- 練習用のファイルを、**リポジトリの外**（`local-notes/practice/`）に作り、見本を見ながら、**コピペせず**に、1 文字ずつ打った（`insert` の 4 行）。
+- 機械で比べて、**1 文字の違いもなかった**（行頭の字下げ・行末の空白は無視）。
+- そのあと、1 行を自分の言葉で説明し、穴埋め（`keyProperty`・列の名前・穴の名前）に答えた。
+- 打ち間違えやすい所：`#{}` のかっこ、`jdbcType=VARCHAR` の `=` の前後、`<insert>` と `</insert>` のペア、`user_id` の `_`。
+
+## 14. 思い出す問い（追記）
+1. 投稿の入口から DB まで、3 つの場所を、順に言える？ それぞれの役目は？
+2. `userId` が、画面から送られず、札から取られるのは、なぜ？
+3. `<insert id="insert">` の `id` と、`posts` 表の `id` は、何が違う？
+4. `post.getId()` が使えるのは、なぜ？（`useGeneratedKeys`）
+5. `userId` と `user_id`、どちらが Java で、どちらが DB？
