@@ -80,6 +80,7 @@ AIエンジニア養成コースの課題として作る、3本目の個人開�
 - [技術スタック](docs/tech-stack.md)
 - [インフラ構成](docs/infrastructure.md)
 - [品質チェックの記録](docs/quality-review.md)
+- [テスト計画](docs/test-plan.md)
 - [起動・停止の手順書](docs/run-guide.md)
 - [学習ノート](notes/README.md)
 
