@@ -68,6 +68,8 @@ class AuthServiceLoginTests {
 
 		assertThat(e.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
 		assertThat(e.getMessage()).isEqualTo(LOGIN_FAILED);
+		// 台本の書き忘れに気づくため：パスワードの照合が、本当に行われた（台本の相手が呼ばれた）ことも確かめる
+		verify(passwordEncoder).matches("wrong-pass1", "test-only-hash");
 	}
 
 	@Test
