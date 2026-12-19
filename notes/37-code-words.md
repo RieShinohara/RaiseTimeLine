@@ -218,5 +218,20 @@ LoginPage の catch（38 行目） ←──────────────
 - 例外（`e`）と、ステータスコードは、別の物：例外は Java の内側の失敗の知らせで、番号は、サーバーが画面に返す返事。`ApiException` が、例外を番号に変える。
 - `Quietly` の中で `throw e;` を足すと、失敗が外へ飛び出して、テスト（216-223 行）が赤くなる。S3 の削除の失敗は、利用者のせいではない（500 番台）ので、静かにして、ログに残す。
 
+### `toggle`：押すたびに、入れ替える
+
+- 英語の意味：スイッチを**切り替える**。押すたびに、オン → オフ → オン、と入れ替わる。
+- このアプリでは、**いいねを押す ⇄ 取り消す**（`useLikeToggle`）、**フォローする ⇄ やめる**（`useFollowToggle`）を、1 つのボタンで切り替える。
+
+| 今の状態 | ボタンを押すと | 呼ぶ関数 |
+|---|---|---|
+| まだ押していない（`likedByMe` が `false`） | いいねする | `likePost` |
+| もう押している（`likedByMe` が `true`） | 取り消す | `unlikePost` |
+
+- 場所：[useLikeToggle.ts:22](../frontend/src/timeline/useLikeToggle.ts#L22) の `post.likedByMe ? await unlikePost(post.id) : await likePost(post.id)`。`? :` は「本当なら A、違えば B」（上の「`?` は、場所で意味が変わる」）。
+- 名前の分け方：`use`（React の hook の印）＋ `Like`（いいね）＋ `Toggle`（切り替え）＝「いいねの切り替え」を担当する道具。
+- 中の関数 `toggle(post)` は、「この投稿のいいねを、今の状態と逆にする」。フォローの方は、[useFollowToggle.ts:16](../frontend/src/profile/useFollowToggle.ts#L16) の `toggleFollow`。
+- 「押す」と「取り消す」で関数が 2 つに分かれるのは、サーバーの宛先が違うから（`PUT` と `DELETE`）。画面の切り替えは、`likedByMe` を見て、どちらを呼ぶかを選んでいる。
+
 ## 3. 次に足したい言葉（候補）
 `export`・`import`、`function`、`interface`、Java の `private`・`static`・`final`・`public`。
