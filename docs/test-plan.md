@@ -85,6 +85,14 @@ Service は代役。認可の設定（`SecurityConfig`）も読み込む。ま�
 | `CommentThread`・`UserCard`・`Header`・`NewPostsBanner` | 表示の出し分け（ログインの有無、自分かどうか、件数 0） | 正常・境界（BB） |
 | 投稿の詳細画面 | いいね失敗／コメント一覧の読み直し失敗（[品質チェック](quality-review.md)の F14 の残り） | 異常（BB） |
 
+### 進み具合（2026-12-19）
+- 段階 0・1（測定・MyBatis）：済み（PR #218・#220）
+- 段階 2：`AuthService` の 3 つ（PR #222・#224）と `PostService.update`・`delete`（PR #226）は済み。残り：`ProfileService`・`UserSearchService`・`ImageType`・`ImageFile`・`JwtService`
+- 段階 3（Controller）：未着手（次は `PostController` を見本に 1 つ）
+- 段階 4：`useLikeToggle` は済み（PR #228）。残り：`useFollowToggle`・`useUserSearch`
+- 段階 5：未着手
+- 件数：バックエンド 196 件、画面 214 件（2026-12-19）
+
 ## 5. 確かめ方
 - `backend/` で `.\gradlew.bat check`、`frontend/` で `npm test`・`lint`・`format:check`・`build`
 - 新しいテストは、**本体をわざと壊して失敗することを確かめて**、戻す
