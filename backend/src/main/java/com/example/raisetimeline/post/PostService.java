@@ -149,6 +149,7 @@ public class PostService {
 			throw e;
 		}
 		// できたばかりなので、いいね・コメントは 0 件
+		LOG.atInfo().addKeyValue("postId", post.getId()).log("投稿を作りました");
 		Post created = postMapper.findById(post.getId());
 		return PostResponse.from(created, imageUrl(created), iconUrl(created), 0, false, 0);
 	}
@@ -209,6 +210,7 @@ public class PostService {
 		// 画像は、この呼び出しで投稿を消せたときに、DB のあとで消す（POST-2）。
 		// 逆の順だと、DB の削除に失敗したとき、画像の消えた投稿が残る
 		if (postMapper.deleteById(id, userId) > 0) {
+			LOG.atInfo().addKeyValue("postId", id).log("投稿を削除しました");
 			deleteImageQuietly(post.getImageKey());
 		}
 	}
