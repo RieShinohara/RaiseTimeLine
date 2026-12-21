@@ -26,6 +26,7 @@
 | [機能定義書](features/)（8 つ） | 機能ごとの詳細：[認証](features/01-auth.md)、[投稿](features/02-post.md)、[画像](features/03-image.md)、[タイムライン](features/04-timeline.md)、[コメント](features/05-comment.md)、[いいね](features/06-like.md)、[プロフィール・フォロー](features/07-profile-follow.md)、[ユーザー検索](features/08-user-search.md)。各定義書に、操作の流れ（ユースケース）と未決の点がある |
 | [ユースケース](use-cases.md) | 操作の流れの一覧表（UC-1〜16。詳しい流れは、各機能定義書） |
 | [非機能要件](non-functional-requirements.md) | 動作環境、データの保存、性能、セキュリティ、個人情報、権利 |
+| [運用・監視の設計](operations.md) | ログ、監視項目としきい値、ダッシュボード、障害対応の流れ |
 | [データ設計](database-design.md) | 保存するデータの構造（ER 図） |
 | [技術スタック](tech-stack.md) | 使用する技術（TaskManagement と同じ） |
 | 画面設計（これから） | 各画面の構成 |
