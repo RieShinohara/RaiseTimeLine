@@ -49,6 +49,23 @@ springdoc:
     enabled: ${SWAGGER_ENABLED:false}
   swagger-ui:
     enabled: ${SWAGGER_ENABLED:false}
+logging:
+  structured:
+    format:
+      # ログを、人が読む文章ではなく、機械が読める JSON（1 行に 1 件）で、標準出力に出す。
+      # Datadog などの監視サービスが、項目（レベル・サービス名・ID）で、絞り込み・集計・警告に使える
+      console: logstash
+    json:
+      # 項目名を、講義の指定（timestamp・level・service・traceId・userId・message・exception・duration_ms）にそろえる。
+      # 標準の名前（@timestamp・stack_trace）を付け替える。キーの [ ] は、記号（@）を残すための書き方
+      rename:
+        "[@timestamp]": timestamp
+        stack_trace: exception
+      # どのサービスのログかを、全部のログに入れる
+      add:
+        service: raise-timeline
+      # 使わない項目は出さない
+      exclude: "@version,level_value"
 management:
   endpoints:
     web:

@@ -22,11 +22,14 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.example.raisetimeline.logging.RequestLogFilter;
+
 @Configuration
 public class SecurityConfig {
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtFilter) throws Exception {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtFilter,
+			RequestLogFilter requestLogFilter) throws Exception {
 		http
 				// Cookie を使わず、ヘッダーで札を送る方式なので、CSRF 対策は要らない
 				.csrf(AbstractHttpConfigurer::disable)
@@ -56,7 +59,10 @@ public class SecurityConfig {
 						.anyRequest().authenticated())
 				// ログインしていないときは、ログインの画面ではなく、401 を返す
 				.exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-				.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+				.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+				// 札を読んで「ログイン中の人」が決まった直後に置く（userId をログに付けるため）。
+				// 401 を返す処理は、これより後ろなので、ログインなしの 401 も、アクセスログに残る
+				.addFilterAfter(requestLogFilter, JwtAuthenticationFilter.class);
 		return http.build();
 	}
 
