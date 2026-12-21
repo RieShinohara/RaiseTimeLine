@@ -6,10 +6,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -21,6 +24,8 @@ import com.example.raisetimeline.image.ImageFile;
 // エラーを、{"message": "..."} の形にそろえて返す
 @RestControllerAdvice
 public class ApiExceptionHandler {
+
+	private static final Logger LOG = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
 	@ExceptionHandler(ApiException.class)
 	ResponseEntity<Map<String, String>> handleApi(ApiException e) {
@@ -59,6 +64,19 @@ public class ApiExceptionHandler {
 	ResponseEntity<Map<String, String>> handleTooLarge(MaxUploadSizeExceededException e) {
 		return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE)
 				.body(Map.of("message", ImageFile.TOO_LARGE_MESSAGE));
+	}
+
+	// 想定外のエラー（バグ・DB の障害など）。ERROR でログに残し（例外の中身は、ここだけに出す）、
+	// 利用者には、詳しい中身を見せずに、500 を返す（エラーの詳細は、攻撃の手がかりになる）。
+	// RuntimeException だけを受ける。存在しない URL（404）や方式違い（405）など、Spring 自身の例外（ErrorResponse）は、
+	// 500 に化けないように、受けずに、これまでどおり Spring に任せる（投げ直す）
+	@ExceptionHandler(RuntimeException.class)
+	ResponseEntity<Map<String, String>> handleUnexpected(RuntimeException e) {
+		if (e instanceof ErrorResponse) {
+			throw e;
+		}
+		LOG.error("想定外のエラーが起きました", e);
+		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "サーバーでエラーが起きました"));
 	}
 
 	// 入力の DTO（record）の項目名を、書いた順に返す。record でなければ、空
